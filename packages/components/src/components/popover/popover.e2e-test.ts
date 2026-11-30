@@ -1815,7 +1815,8 @@ test.describe('mdc-popover fixed overlays', () => {
     const { page } = componentsPage;
     await page.getByRole('button', { name: 'Open nested', exact: true }).click();
     await page.getByRole('combobox', { name: 'Example choice' }).click();
-    await page.getByRole('button', { name: 'Details', exact: true }).hover();
+    // The open Select list adds a backdrop that blocks hover, so open the Tooltip directly.
+    await componentsPage.setAttributes(page.locator('#fixed-tooltip'), { visible: '' });
 
     for (const overlay of [page.locator('#fixed-tooltip'), page.locator('#fixed-popover'), page.getByRole('listbox')]) {
       await expect(overlay).toBeVisible();
@@ -1889,20 +1890,20 @@ test.describe('mdc-popover fixed overlays', () => {
             <style>
               #outer-popover::part(popover-content) {
                 ${containingBlock}
-                height: 18rem;
+                height: 20rem;
               }
             </style>
             <mdc-button id="outer-trigger">Open settings</mdc-button>
             <mdc-popover id="outer-popover" triggerid="outer-trigger" placement="bottom-start"
-              interactive size hide-on-escape focus-back-to-trigger>
+              interactive size hide-on-escape focus-back-to-trigger style="--mdc-popover-max-width: 22rem;">
               <div style="padding-block: 4rem 28rem;">${fixedOverlaysHTML}</div>
             </mdc-popover>
           </div>
         `,
       );
       await componentsPage.page
-        .locator('#outer-popover [part="popover-content"]')
-        .evaluate(element => element.scrollBy(0, 48));
+        .locator('#outer-popover')
+        .evaluate(element => element.shadowRoot!.querySelector('[part="popover-content"]')!.scrollBy(0, 48));
 
       await openAndCaptureFixedOverlays(componentsPage, snapshot);
       await selectFirstOptionAndClose(componentsPage);
