@@ -73,7 +73,7 @@ import type { Placement } from './select.types';
  * @cssproperty --mdc-select-height - The height of the select trigger control.
  * @cssproperty --mdc-select-width - The width of the select.
  * @cssproperty --mdc-select-listbox-height - The height of the listbox inside the select.
- * @cssproperty --mdc-select-listbox-width - The width of the listbox inside the select (default: `--mdc-select-width`).
+ * @cssproperty --mdc-select-listbox-width - The width of the listbox inside the select (default: `--mdc-select-width`). With `strategy="fixed"`, the default `100%` matches the select trigger width.
  */
 class Select
   extends ListNavigationMixin(
