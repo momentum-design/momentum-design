@@ -1,5 +1,6 @@
 const { pascalCase } = require('pascal-case');
 const { jsDocTagsPlugin } = require('@wc-toolkit/jsdoc-tags');
+const { momentumPropertyTagsPlugin } = require('./momentum-property-tags-plugin');
 
 /* eslint-disable no-restricted-syntax */
 /* eslint-disable no-param-reassign */
@@ -129,6 +130,7 @@ module.exports = {
         },
       },
     }),
+    momentumPropertyTagsPlugin(),
     {
       name: 'momentum-sort-modules',
       packageLinkPhase({ customElementsManifest }) {
