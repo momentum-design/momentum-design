@@ -2,6 +2,8 @@
 /* eslint-disable no-restricted-syntax */
 import { ComponentsPage, test, expect } from '../../../config/playwright/setup';
 
+import type TimePicker from './timepicker.component';
+
 type SetupOptions = {
   componentsPage: ComponentsPage;
   id?: string;
@@ -757,7 +759,7 @@ test.describe('mdc-timepicker', () => {
       {
         name: 'mdc-timepicker-fixed-strategy-min-width',
         title: 'should not be narrower than its options',
-        width: '5rem',
+        optionSuffix: ' (30 min)',
       },
       {
         name: 'mdc-timepicker-fixed-strategy-listbox-width-override',
@@ -765,7 +767,7 @@ test.describe('mdc-timepicker', () => {
         width: '16rem',
         listboxWidth: '20rem',
       },
-    ].forEach(({ name, title, width, listboxWidth }) => {
+    ].forEach(({ name, title, width, listboxWidth, optionSuffix }) => {
       test(`${title} with fixed strategy`, async ({ componentsPage }) => {
         const timepicker = await setup({
           componentsPage,
@@ -778,6 +780,12 @@ test.describe('mdc-timepicker', () => {
           await timepicker.evaluate((element: HTMLElement, value) => {
             element.style.setProperty('--mdc-timepicker-listbox-width', value);
           }, listboxWidth);
+        }
+        if (optionSuffix) {
+          await timepicker.evaluate(async (element: TimePicker, suffix) => {
+            Object.assign(element, { optionLabelFormatter: (label: string) => `${label}${suffix}` });
+            await element.updateComplete;
+          }, optionSuffix);
         }
         const dropdown = timepicker.locator('mdc-popover');
 
