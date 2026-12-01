@@ -57,7 +57,7 @@ import type { ComboboxFilter, Placement } from './combobox.types';
  * @cssproperty --mdc-combobox-height - The height of the combobox trigger control
  * @cssproperty --mdc-combobox-icon-color - The icon color of the combobox
  * @cssproperty --mdc-combobox-listbox-height - The height of the listbox inside the combobox
- * @cssproperty --mdc-combobox-listbox-width - The width of the listbox inside the combobox
+ * @cssproperty --mdc-combobox-listbox-width - The width of the listbox inside the combobox. With `strategy="fixed"`, the default `100%` matches the combobox trigger width.
  * @cssproperty --mdc-combobox-width - The width of the combobox
  * @cssproperty --mdc-combobox-hover-background-color - The background color of the combobox when hovered
  * @cssproperty --mdc-label-font-size - Font size for the label text.

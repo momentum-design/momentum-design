@@ -16,6 +16,8 @@ const styles = css`
     --mdc-popover-max-height: auto;
     --mdc-popover-backdrop-color: var(--mds-color-theme-common-overlays-secondary-normal);
     --mdc-backdrop-mixin-background-color: var(--mdc-popover-backdrop-color);
+    /* set inline by positionPopover; 'initial' stops nested popovers from inheriting it */
+    --mdc-popover-internal-trigger-width: initial;
 
     display: none;
     position: absolute;
@@ -28,7 +30,7 @@ const styles = css`
     border: 0.0625rem solid var(--mdc-popover-border-color);
     filter: var(--mdc-popover-elevation-3);
     max-width: var(--mdc-popover-max-width);
-    width: var(--mdc-popover-width, var(--mdc-popover-max-width));
+    width: var(--mdc-popover-internal-trigger-width, var(--mdc-popover-width, var(--mdc-popover-max-width)));
   }
 
   :host([strategy='absolute']) {

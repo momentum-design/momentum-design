@@ -41,6 +41,7 @@ import type { OptionLabelFormatter, Placement, TimeFormat } from './timepicker.t
  * @cssproperty --mdc-timepicker-height - The height of the timepicker trigger control.
  * @cssproperty --mdc-timepicker-width - Width of the timepicker component.
  * @cssproperty --mdc-timepicker-listbox-height - The max-height of the dropdown listbox. Default shows ~6 items.
+ * @cssproperty --mdc-timepicker-listbox-width - The width of the dropdown listbox (default: `100%`). With `strategy="fixed"`, the default `100%` matches the timepicker trigger width. The listbox is never narrower than its options.
  *
  * @csspart label - The label element.
  * @csspart label-text - The container for the label and required indicator elements.
