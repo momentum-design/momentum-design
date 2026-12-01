@@ -34,7 +34,53 @@ specific elements within the shadow DOM. Usage: can be multiple
 ### @dependency
 
 Describes the dependencies of the component, indicating which other packages or
-modules are required for its functionality. Usage: can be multiple
+modules are required for its functionality. The custom-elements manifest stores
+these as `dependencies` entries with `name` and `description` fields. Usage:
+can be multiple.
+
+### Property-level tags
+
+The following repeatable block tags add structured property guidance to the
+custom-elements manifest under `member.momentum` and, when the property has an
+attribute, `attribute.momentum`. Use the normal property description for what
+the property does; use these tags for constraints or details that should be
+rendered separately.
+
+| Tag | Syntax | Meaning |
+| --- | --- | --- |
+| `@value` | `@value <value> - <description>` | Documents the meaning of an accepted value. |
+| `@requires` | `@requires <property>[=<value>] - <reason>` | States a required property/value condition. |
+| `@conflicts` | `@conflicts <property>[=<value>] - <reason>` | States an incompatible property/value condition. |
+| `@related` | `@related <property>` | Links a companion property documented with this property. |
+| `@a11y` | `@a11y <requirement>` | States an accessibility requirement tied to this property. |
+
+Use the property name as it appears in the component API; use its attribute
+name only when it differs and the condition refers specifically to the
+attribute. Repeat a tag for each value, condition, related property, or
+accessibility requirement.
+
+Example:
+
+```ts
+/**
+ * Controls the visual treatment of the component.
+ *
+ * @value primary - Uses the primary treatment.
+ * @value secondary - Uses the secondary treatment.
+ */
+@property({ type: String })
+variant = 'primary';
+
+/**
+ * Whether to apply the inverted visual treatment.
+ *
+ * @requires variant=primary - Use the primary treatment when inverted.
+ * @related variant
+ * @a11y Ensure text and controls retain sufficient contrast.
+ */
+@property({ type: Boolean })
+inverted = false;
+```
 
 ### @event
 
