@@ -50,7 +50,7 @@ import { PopoverUtils } from './popover.utils';
  * @cssproperty --mdc-popover-inverted-border-color - inverted border color of the popover
  * @cssproperty --mdc-popover-inverted-text-color - inverted text color of the popover
  * @cssproperty --mdc-popover-elevation-3 - elevation of the popover
- * @cssproperty --mdc-popover-max-width - max width of the popover
+ * @cssproperty --mdc-popover-max-width - max width of the popover. With `strategy="fixed"`, `100%` makes the popover as wide as its trigger.
  * @cssproperty --mdc-popover-max-height - max height of the popover
  * @cssproperty --mdc-popover-width - width of the popover
  * @cssproperty --mdc-popover-backdrop-color - background color of the backdrop (if backdrop is enabled)
@@ -1135,6 +1135,29 @@ class Popover
           rootBoundary,
         }),
       );
+    }
+
+    if (this.strategy === 'fixed') {
+      // A percentage max-width resolves against the viewport (or a filtered ancestor) under `fixed`,
+      // so the default `100%` is replaced with the trigger width, as with `absolute`.
+      middleware.push(
+        size({
+          boundary,
+          rootBoundary,
+          apply: ({ rects }) => {
+            const maxWidth = getComputedStyle(this).getPropertyValue('--mdc-popover-max-width').trim();
+
+            if (maxWidth !== '100%') {
+              this.style.removeProperty('--mdc-popover-internal-trigger-width');
+              return;
+            }
+
+            this.style.setProperty('--mdc-popover-internal-trigger-width', `${rects.reference.width}px`);
+          },
+        }),
+      );
+    } else {
+      this.style.removeProperty('--mdc-popover-internal-trigger-width');
     }
 
     if (this.size) {
