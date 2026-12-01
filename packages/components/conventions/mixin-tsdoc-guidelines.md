@@ -87,3 +87,8 @@ public/protected members are:
 - Properly typed and discoverable via editor tooling
 - Safe to consume in strongly-typed codebases
 - Explicit in their API expectations
+
+Document public reactive properties introduced by a mixin using the same
+property-level TSDoc tags as component properties. The custom-elements manifest
+copies that metadata to components that inherit the property, so consumers can
+read the full property contract from the consuming component's manifest entry.
