@@ -33,6 +33,43 @@ const styles = css`
     width: 100%;
   }
 
+  .body-section {
+    width: 100%;
+    display: none;
+    grid-template-rows: 0fr;
+    opacity: 0;
+    --mdc-motion-transition: var(--mdc-motion-enabled) var(--mds-transition-collapse), var(--mds-transition-fade-out),
+      var(--mds-transition-collapse-display);
+    transition: var(--mdc-motion-transition, none);
+  }
+
+  .body-section:not([hidden]) {
+    display: grid;
+    grid-template-rows: 1fr;
+    opacity: 1;
+    --mdc-motion-transition: var(--mdc-motion-enabled) var(--mds-transition-expand), var(--mds-transition-fade-in);
+    transition: var(--mdc-motion-transition, none);
+  }
+
+  .body-section-inner {
+    min-height: 0;
+    overflow: hidden;
+  }
+
+  @supports (transition-behavior: allow-discrete) {
+    .body-section,
+    .body-section:not([hidden]) {
+      transition-behavior: allow-discrete;
+    }
+  }
+
+  @starting-style {
+    .body-section:not([hidden]) {
+      grid-template-rows: 0fr;
+      opacity: 0;
+    }
+  }
+
   :host([variant='default'][expanded])::part(header-section) {
     border-radius: 0.5rem 0.5rem 0 0;
   }

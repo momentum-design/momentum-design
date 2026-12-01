@@ -20,6 +20,9 @@ const styles = [
       font-size: var(--mds-font-apps-body-midsize-regular-font-size);
       height: var(--mdc-button-height);
       outline: none;
+      --mdc-motion-transition: var(--mdc-motion-enabled) var(--mds-transition-background-color),
+        var(--mds-transition-border-color);
+      transition: var(--mdc-motion-transition, none);
     }
 
     :host([disabled]),

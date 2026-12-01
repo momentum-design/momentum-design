@@ -18,8 +18,12 @@ const styles = css`
     --mdc-backdrop-mixin-background-color: var(--mdc-popover-backdrop-color);
     /* set inline by positionPopover; 'initial' stops nested popovers from inheriting it */
     --mdc-popover-internal-trigger-width: initial;
+    --mdc-popover-slide-offset: 1rem;
 
     display: none;
+    opacity: 0;
+    --mdc-motion-transition: var(--mdc-motion-enabled) var(--mds-transition-fade-out);
+    transition: var(--mdc-motion-transition, none);
     position: absolute;
     top: 0;
     left: 0;
@@ -41,8 +45,67 @@ const styles = css`
     position: fixed;
   }
 
+  :host([placement^='bottom']) {
+    --mdc-popover-slide-from: translateY(calc(-1 * var(--mdc-popover-slide-offset)));
+  }
+
+  :host([placement^='top']) {
+    --mdc-popover-slide-from: translateY(var(--mdc-popover-slide-offset));
+  }
+
+  :host([placement^='left']) {
+    --mdc-popover-slide-from: translateX(var(--mdc-popover-slide-offset));
+  }
+
+  :host([placement^='right']) {
+    --mdc-popover-slide-from: translateX(calc(-1 * var(--mdc-popover-slide-offset)));
+  }
+
+  :host([placement^='left']:dir(rtl)) {
+    --mdc-popover-slide-from: translateX(calc(-1 * var(--mdc-popover-slide-offset)));
+  }
+
+  :host([placement^='right']:dir(rtl)) {
+    --mdc-popover-slide-from: translateX(var(--mdc-popover-slide-offset));
+  }
+
+  :host([disable-flip]) {
+    transform: var(--mdc-popover-slide-from);
+    --mdc-motion-transition: var(--mdc-motion-enabled) var(--mds-transition-slide-exit), var(--mds-transition-fade-out);
+    transition: var(--mdc-motion-transition, none);
+  }
+
   :host([visible]) {
     display: block;
+    opacity: 1;
+    --mdc-motion-transition: var(--mdc-motion-enabled) var(--mds-transition-fade-in);
+    transition: var(--mdc-motion-transition, none);
+  }
+
+  :host([visible][disable-flip]) {
+    transform: none;
+    --mdc-motion-transition: var(--mdc-motion-enabled) var(--mds-transition-slide-entrance),
+      var(--mds-transition-fade-in);
+    transition: var(--mdc-motion-transition, none);
+  }
+
+  @supports (transition-behavior: allow-discrete) {
+    :host,
+    :host([disable-flip]),
+    :host([visible]),
+    :host([visible][disable-flip]) {
+      transition-behavior: allow-discrete;
+    }
+  }
+
+  @starting-style {
+    :host([visible]) {
+      opacity: 0;
+    }
+
+    :host([visible][disable-flip]) {
+      transform: var(--mdc-popover-slide-from);
+    }
   }
 
   :host([color='contrast']) {

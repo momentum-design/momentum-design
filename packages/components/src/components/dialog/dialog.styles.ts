@@ -2,6 +2,13 @@ import { css } from 'lit';
 
 const styles = css`
   :host {
+    --mdc-dialog-slide-offset: 1rem;
+    --mdc-dialog-transform-x: 50%;
+    --mdc-dialog-transform-y: 50%;
+    --mdc-dialog-transform-centered: translateX(var(--mdc-dialog-transform-x)) translateY(var(--mdc-dialog-transform-y));
+    --mdc-dialog-transform-slide-up: translateX(var(--mdc-dialog-transform-x))
+      translateY(calc(var(--mdc-dialog-transform-y) - var(--mdc-dialog-slide-offset)));
+
     --mdc-dialog-primary-background-color: var(--mds-color-theme-background-solid-primary-normal);
     --mdc-dialog-border-color: var(--mds-color-theme-outline-secondary-normal);
     --mdc-dialog-header-text-color: var(--mds-color-theme-text-primary-normal);
@@ -17,7 +24,6 @@ const styles = css`
     border: 0.0625rem solid var(--mdc-dialog-border-color);
     border-radius: 0.5rem;
     filter: var(--mdc-dialog-elevation-3);
-    display: none;
     padding: var(--mdc-dialog-padding);
     flex-direction: column;
     justify-content: center;
@@ -25,12 +31,17 @@ const styles = css`
     position: absolute;
     right: 50%;
     bottom: 50%;
-    transform: translateX(50%) translateY(50%);
+    display: none;
+    opacity: 0;
+    transform: var(--mdc-dialog-transform-slide-up);
+    --mdc-motion-transition: var(--mdc-motion-enabled) var(--mds-transition-slide-exit), var(--mds-transition-fade-out);
+    transition: var(--mdc-motion-transition, none);
   }
 
   @supports (transform: translateX(round(to-zero, 1px, 1px))) {
     :host {
-      transform: translateX(round(to-zero, 50%, 1px)) translateY(round(to-zero, 50%, 1px));
+      --mdc-dialog-transform-x: round(to-zero, 50%, 1px);
+      --mdc-dialog-transform-y: round(to-zero, 50%, 1px);
     }
   }
 
@@ -59,6 +70,25 @@ const styles = css`
 
   :host([visible]) {
     display: flex;
+    opacity: 1;
+    transform: var(--mdc-dialog-transform-centered);
+    --mdc-motion-transition: var(--mdc-motion-enabled) var(--mds-transition-slide-entrance),
+      var(--mds-transition-fade-in);
+    transition: var(--mdc-motion-transition, none);
+  }
+
+  @supports (transition-behavior: allow-discrete) {
+    :host,
+    :host([visible]) {
+      transition-behavior: allow-discrete;
+    }
+  }
+
+  @starting-style {
+    :host([visible]) {
+      opacity: 0;
+      transform: var(--mdc-dialog-transform-slide-up);
+    }
   }
 
   :host([size='medium']) {

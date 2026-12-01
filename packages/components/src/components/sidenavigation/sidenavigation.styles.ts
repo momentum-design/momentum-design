@@ -18,10 +18,14 @@ const styles = css`
 
   :host([expanded]) {
     width: var(--mdc-sidenavigation-expanded-width);
+    --mdc-motion-transition: var(--mdc-motion-enabled) var(--mds-transition-inline-entrance);
+    transition: var(--mdc-motion-transition, none);
   }
 
   :host(:not([expanded])) {
     width: var(--mdc-sidenavigation-collapsed-width);
+    --mdc-motion-transition: var(--mdc-motion-enabled) var(--mds-transition-inline-exit);
+    transition: var(--mdc-motion-transition, none);
   }
 
   :host::part(side-navigation-container) {
@@ -95,6 +99,36 @@ const styles = css`
     width: 100%;
     gap: 0.5rem;
     border-radius: 1.25rem;
+    overflow: hidden;
+  }
+
+  :host::part(footer-text) {
+    min-width: 0;
+    white-space: nowrap;
+    display: none;
+    opacity: 0;
+    --mdc-motion-transition: var(--mdc-motion-enabled) var(--mds-transition-fade-out);
+    transition: var(--mdc-motion-transition, none);
+  }
+
+  :host([expanded])::part(footer-text) {
+    display: block;
+    opacity: 1;
+    --mdc-motion-transition: var(--mdc-motion-enabled) var(--mds-transition-fade-in);
+    transition: var(--mdc-motion-transition, none);
+  }
+
+  @supports (transition-behavior: allow-discrete) {
+    :host::part(footer-text),
+    :host([expanded])::part(footer-text) {
+      transition-behavior: allow-discrete;
+    }
+  }
+
+  @starting-style {
+    :host([expanded])::part(footer-text) {
+      opacity: 0;
+    }
   }
 
   :host([expanded]:dir(ltr))::part(brand-logo-container) {

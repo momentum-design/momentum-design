@@ -84,6 +84,43 @@ const styles = css`
     align-self: stretch;
   }
 
+  .toast-body-detailed {
+    display: none;
+    width: 100%;
+    grid-template-rows: 0fr;
+    opacity: 0;
+    --mdc-motion-transition: var(--mdc-motion-enabled) var(--mds-transition-collapse), var(--mds-transition-fade-out),
+      var(--mds-transition-collapse-display);
+    transition: var(--mdc-motion-transition, none);
+  }
+
+  .toast-body-detailed:not([hidden]) {
+    display: grid;
+    grid-template-rows: 1fr;
+    opacity: 1;
+    --mdc-motion-transition: var(--mdc-motion-enabled) var(--mds-transition-expand), var(--mds-transition-fade-in);
+    transition: var(--mdc-motion-transition, none);
+  }
+
+  .toast-body-detailed-inner {
+    min-height: 0;
+    overflow: hidden;
+  }
+
+  @supports (transition-behavior: allow-discrete) {
+    .toast-body-detailed,
+    .toast-body-detailed:not([hidden]) {
+      transition-behavior: allow-discrete;
+    }
+  }
+
+  @starting-style {
+    .toast-body-detailed:not([hidden]) {
+      grid-template-rows: 0fr;
+      opacity: 0;
+    }
+  }
+
   :host::part(has-footer-buttons) {
     margin-top: 1rem;
   }

@@ -19,10 +19,45 @@ const styles = [
       width: var(--mdc-staticcheckbox-size);
       height: var(--mdc-staticcheckbox-size);
       border-radius: 0.125rem;
+      --mdc-motion-transition: var(--mdc-motion-enabled) var(--mds-transition-background-color),
+        var(--mds-transition-border-color);
+      transition: var(--mdc-motion-transition, none);
     }
 
     :host::part(checkbox-icon) {
       --mdc-icon-fill-color: var(--mdc-staticcheckbox-icon-color);
+      display: none;
+      opacity: 0;
+      transform: scale(0.8);
+      --mdc-motion-transition: var(--mdc-motion-enabled) var(--mds-transition-fade-out),
+        var(--mds-transition-grow-shrink);
+      transition: var(--mdc-motion-transition, none);
+    }
+
+    :host([checked])::part(checkbox-icon),
+    :host([indeterminate])::part(checkbox-icon) {
+      display: flex;
+      opacity: 1;
+      transform: none;
+      --mdc-motion-transition: var(--mdc-motion-enabled) var(--mds-transition-fade-in),
+        var(--mds-transition-grow-shrink);
+      transition: var(--mdc-motion-transition, none);
+    }
+
+    @supports (transition-behavior: allow-discrete) {
+      :host::part(checkbox-icon),
+      :host([checked])::part(checkbox-icon),
+      :host([indeterminate])::part(checkbox-icon) {
+        transition-behavior: allow-discrete;
+      }
+    }
+
+    @starting-style {
+      :host([checked])::part(checkbox-icon),
+      :host([indeterminate])::part(checkbox-icon) {
+        opacity: 0;
+        transform: scale(0.8);
+      }
     }
 
     :host([checked]),

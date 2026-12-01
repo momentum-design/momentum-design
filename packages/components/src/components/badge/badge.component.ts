@@ -2,6 +2,7 @@ import type { CSSResult, PropertyValues, TemplateResult } from 'lit';
 import { html } from 'lit';
 import { property } from 'lit/decorators.js';
 import { ifDefined } from 'lit/directives/if-defined.js';
+import { keyed } from 'lit/directives/keyed.js';
 
 import { Component } from '../../models';
 import { IconNameMixin } from '../../utils/mixins/IconNameMixin';
@@ -76,6 +77,14 @@ class Badge extends IconNameMixin(Component) {
    */
   @property({ type: Boolean })
   overlay: boolean = DEFAULTS.OVERLAY;
+
+  /**
+   * Controls badge visibility. When set to `false`, the badge is hidden.
+   * Inside an enabled `mdc-motionprovider`, the badge fades out before it is removed from layout.
+   * @default true
+   */
+  @property({ type: Boolean, reflect: true })
+  visible: boolean = true;
 
   /**
    * Aria-label attribute to be set for accessibility
@@ -167,10 +176,7 @@ class Badge extends IconNameMixin(Component) {
     }
   }
 
-  public override render() {
-    if (this.variant && !Object.values(ICON_VARIANT).includes(this.variant)) {
-      this.variant = DEFAULTS.VARIANT;
-    }
+  private renderBadgeContent(): TemplateResult {
     const { iconName, type } = this;
     switch (type) {
       case BADGE_TYPE.ICON:
@@ -188,6 +194,22 @@ class Badge extends IconNameMixin(Component) {
         this.type = BADGE_TYPE.DOT;
         return this.getBadgeDot();
     }
+  }
+
+  public override render() {
+    if (this.variant && !Object.values(ICON_VARIANT).includes(this.variant)) {
+      this.variant = DEFAULTS.VARIANT;
+    }
+    const content = this.renderBadgeContent();
+    // Re-creating the content element on change replays its CSS @starting-style grow.
+    const contentKey = [
+      this.type,
+      this.variant,
+      this.iconName,
+      this.overlay,
+      this.getCounterText(this.maxCounter, this.counter),
+    ].join('|');
+    return keyed(contentKey, content);
   }
 
   public static override styles: Array<CSSResult> = [...Component.styles, ...styles];

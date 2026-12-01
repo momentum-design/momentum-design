@@ -23,9 +23,13 @@ const styles = css`
 
   :host::part(label) {
     color: var(--mdc-stepperitem-label-color);
+    --mdc-motion-transition: var(--mdc-motion-enabled) var(--mds-transition-object-color);
+    transition: var(--mdc-motion-transition, none);
   }
   :host::part(help-text) {
     color: var(--mdc-stepperitem-help-text-color);
+    --mdc-motion-transition: var(--mdc-motion-enabled) var(--mds-transition-object-color);
+    transition: var(--mdc-motion-transition, none);
   }
 
   :host::part(status-container) {
@@ -37,10 +41,30 @@ const styles = css`
     border-radius: 50%;
     background-color: var(--mdc-stepperitem-status-container-background);
     border: 1px solid var(--mdc-stepperitem-status-container-border-color);
+    --mdc-motion-transition: var(--mdc-motion-enabled) var(--mds-transition-background-color),
+      var(--mds-transition-border-color);
+    transition: var(--mdc-motion-transition, none);
   }
 
   :host::part(step-number) {
     color: var(--mdc-stepperitem-label-color);
+  }
+
+  :host::part(status-icon),
+  :host::part(step-number) {
+    opacity: 1;
+    transform: none;
+    --mdc-motion-transition: var(--mdc-motion-enabled) var(--mds-transition-object-color),
+      var(--mds-transition-fade-in), var(--mds-transition-grow-shrink);
+    transition: var(--mdc-motion-transition, none);
+  }
+
+  @starting-style {
+    :host::part(status-icon),
+    :host::part(step-number) {
+      opacity: 0;
+      transform: scale(0.9);
+    }
   }
 
   :host::part(status-spinner) {
@@ -51,6 +75,8 @@ const styles = css`
     background-color: var(--mdc-stepperitem-label-container-background);
     border-radius: 0.5rem;
     padding: 0.25rem 0.5rem;
+    --mdc-motion-transition: var(--mdc-motion-enabled) var(--mds-transition-background-color);
+    transition: var(--mdc-motion-transition, none);
   }
 
   :host([status='error-current']),

@@ -30,6 +30,7 @@
         "letter-spacing",
         "max-height",
         "max-width",
+        "margin-inline-start",
         "opacity",
         "outline",
         "transform",

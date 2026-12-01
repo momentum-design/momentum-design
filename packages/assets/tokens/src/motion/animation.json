@@ -104,6 +104,68 @@
       "easing": "{motion.easing.entrance}",
       "delay": "{motion.delay.none}"
     },
+    "inlineEntrance": {
+      "description": "Inline panel width and leading-margin entrance, matching side navigation motion",
+      "type": "transition",
+      "properties": [
+        "width",
+        "margin-inline-start"
+      ],
+      "duration": "{motion.duration.fast}",
+      "easing": "{motion.easing.entrance}",
+      "delay": "{motion.delay.none}"
+    },
+    "inlineExit": {
+      "description": "Inline panel width and leading-margin exit, matching side navigation motion",
+      "type": "transition",
+      "properties": [
+        "width",
+        "margin-inline-start"
+      ],
+      "duration": "{motion.duration.instant}",
+      "easing": "{motion.easing.exit}",
+      "delay": "{motion.delay.none}"
+    },
+    "progressFill": {
+      "description": "Progress bar width changes",
+      "type": "transition",
+      "properties": [
+        "width"
+      ],
+      "duration": "{motion.duration.normal}",
+      "easing": "{motion.easing.standard}",
+      "delay": "{motion.delay.none}"
+    },
+    "collapseDisplay": {
+      "description": "Retain panel display for the full reference collapse duration",
+      "type": "transition",
+      "properties": [
+        "display"
+      ],
+      "duration": "{motion.duration.normal}",
+      "easing": "{motion.easing.exit}",
+      "delay": "{motion.delay.none}"
+    },
+    "toggleThumb": {
+      "description": "Toggle thumb travel using a direction-aware logical margin",
+      "type": "transition",
+      "properties": [
+        "margin-inline-start"
+      ],
+      "duration": "{motion.duration.fast}",
+      "easing": "{motion.easing.standard}",
+      "delay": "{motion.delay.none}"
+    },
+    "tabIndicator": {
+      "description": "Line tab indicator withdrawal",
+      "type": "transition",
+      "properties": [
+        "transform"
+      ],
+      "duration": "{motion.duration.normal}",
+      "easing": "{motion.easing.standard}",
+      "delay": "{motion.delay.none}"
+    },
     "slideExit": {
       "description": "Slide exit — transform only; direction is set by the consuming component",
       "type": "transition",

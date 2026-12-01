@@ -27,6 +27,43 @@ const styles = [
       --mdc-badge-dot-height: 0.75rem;
 
       color: var(--mdc-badge-primary-foreground-color);
+      opacity: 1;
+      --mdc-motion-transition: var(--mdc-motion-enabled) var(--mds-transition-fade-in);
+      transition: var(--mdc-motion-transition, none);
+    }
+
+    :host(:not([visible])) {
+      display: none;
+      opacity: 0;
+      --mdc-motion-transition: var(--mdc-motion-enabled) var(--mds-transition-fade-out);
+      transition: var(--mdc-motion-transition, none);
+    }
+
+    :host::part(badge-dot),
+    :host::part(badge-icon),
+    :host::part(badge-text) {
+      transform: none;
+      --mdc-motion-transition: var(--mdc-motion-enabled) var(--mds-transition-grow-shrink);
+      transition: var(--mdc-motion-transition, none);
+    }
+
+    @supports (transition-behavior: allow-discrete) {
+      :host,
+      :host(:not([visible])) {
+        transition-behavior: allow-discrete;
+      }
+    }
+
+    @starting-style {
+      :host([visible]) {
+        opacity: 0;
+      }
+
+      :host::part(badge-dot),
+      :host::part(badge-icon),
+      :host::part(badge-text) {
+        transform: scale(0.8);
+      }
     }
     :host::part(badge-overlay) {
       outline: 0.0625rem solid var(--mdc-badge-overlay-background-color);

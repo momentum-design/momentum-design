@@ -1,4 +1,4 @@
-import { CSSResult, PropertyValues } from 'lit';
+import { CSSResult, html, PropertyValues } from 'lit';
 import { property } from 'lit/decorators.js';
 
 import Chip from '../chip/chip.component';
@@ -61,6 +61,14 @@ class FilterChip extends Chip {
     if (changedProperties.has('selected')) {
       this.setSelected(this.selected);
     }
+  }
+
+  /**
+   * The check icon stays rendered so CSS can fade it in and out when `selected` changes.
+   * @internal
+   */
+  protected override renderIcon() {
+    return html`<mdc-icon part="icon" name="${DEFAULTS.ICON_NAME}" length-unit="rem" size="1"></mdc-icon>`;
   }
 
   public static override styles: Array<CSSResult> = [...Chip.styles, ...styles];

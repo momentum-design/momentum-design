@@ -39,6 +39,9 @@ const styles = [
     :host::part(input-container) {
       background-color: var(--mdc-input-background-color);
       border-color: var(--mdc-input-border-color);
+      --mdc-motion-transition: var(--mdc-motion-enabled) var(--mds-transition-background-color),
+        var(--mds-transition-border-color);
+      transition: var(--mdc-motion-transition, none);
     }
 
     :host::part(input-container):hover {

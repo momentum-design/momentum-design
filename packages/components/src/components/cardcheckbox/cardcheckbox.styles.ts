@@ -6,6 +6,9 @@ const styles = css`
   :host {
     cursor: pointer;
     user-select: none;
+    --mdc-motion-transition: var(--mdc-motion-enabled) var(--mds-transition-background-color),
+      var(--mds-transition-border-color);
+    transition: var(--mdc-motion-transition, none);
   }
 
   :host(:dir(ltr))::part(check) {
@@ -40,6 +43,18 @@ const styles = css`
 
   :host::part(check-icon) {
     color: var(--mds-color-theme-text-secondary-normal);
+    opacity: 1;
+    transform: none;
+    --mdc-motion-transition: var(--mdc-motion-enabled) var(--mds-transition-fade-in),
+      var(--mds-transition-grow-shrink);
+    transition: var(--mdc-motion-transition, none);
+  }
+
+  @starting-style {
+    :host::part(check-icon) {
+      opacity: 0;
+      transform: scale(0.8);
+    }
   }
 
   :host([checked])::part(check-icon) {

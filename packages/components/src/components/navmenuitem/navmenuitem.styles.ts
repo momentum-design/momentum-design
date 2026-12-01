@@ -36,26 +36,43 @@ const styles = [
       color: var(--mdc-navmenuitem-color);
       border-radius: 0.5rem;
       cursor: pointer;
+      --mdc-motion-transition: var(--mdc-motion-enabled) var(--mds-transition-background-color);
+      transition: var(--mdc-motion-transition, none);
     }
 
     :host::part(icon-container) {
       position: relative;
+      display: grid;
+      flex-shrink: 0;
+      place-items: center;
     }
 
     :host([active]:not([cannot-activate]))::part(regular-icon) {
-      display: none;
+      opacity: 0;
+      --mdc-motion-transition: var(--mdc-motion-enabled) var(--mds-transition-fade-out);
+      transition: var(--mdc-motion-transition, none);
     }
 
     :host([active]:not([cannot-activate]))::part(filled-icon) {
-      display: block;
+      opacity: 1;
+      --mdc-motion-transition: var(--mdc-motion-enabled) var(--mds-transition-fade-in);
+      transition: var(--mdc-motion-transition, none);
     }
 
     :host::part(regular-icon) {
       display: block;
+      grid-area: 1 / 1;
+      opacity: 1;
+      --mdc-motion-transition: var(--mdc-motion-enabled) var(--mds-transition-fade-in);
+      transition: var(--mdc-motion-transition, none);
     }
 
     :host::part(filled-icon) {
-      display: none;
+      display: block;
+      grid-area: 1 / 1;
+      opacity: 0;
+      --mdc-motion-transition: var(--mdc-motion-enabled) var(--mds-transition-fade-out);
+      transition: var(--mdc-motion-transition, none);
     }
 
     :host([in-menupopover]),
@@ -76,6 +93,9 @@ const styles = [
       );
 
       margin-inline-start: var(--mdc-navmenuitem-in-sidenav-expanded-margin-left);
+      --mdc-motion-transition: var(--mdc-motion-enabled) var(--mds-transition-inline-entrance),
+        var(--mds-transition-background-color);
+      transition: var(--mdc-motion-transition, none);
     }
 
     :host(:not([show-label]):not([in-menupopover])) {
@@ -86,6 +106,9 @@ const styles = [
       );
 
       margin-inline-start: var(--mdc-navmenuitem-in-sidenav-collapsed-margin-left);
+      --mdc-motion-transition: var(--mdc-motion-enabled) var(--mds-transition-inline-exit),
+        var(--mds-transition-background-color);
+      transition: var(--mdc-motion-transition, none);
     }
 
     :host([active]) {
@@ -127,7 +150,9 @@ const styles = [
       width: 0.25rem;
       height: 1rem;
       pointer-events: none;
-      visibility: hidden;
+      opacity: 0;
+      --mdc-motion-transition: var(--mdc-motion-enabled) var(--mds-transition-fade-out);
+      transition: var(--mdc-motion-transition, none);
     }
 
     :host([show-label]:dir(ltr))::before {
@@ -151,7 +176,9 @@ const styles = [
     }
 
     :host([active])::before {
-      visibility: visible;
+      opacity: 1;
+      --mdc-motion-transition: var(--mdc-motion-enabled) var(--mds-transition-fade-in);
+      transition: var(--mdc-motion-transition, none);
     }
 
     :host([disabled])::before {
@@ -160,9 +187,35 @@ const styles = [
 
     :host::part(text-container) {
       width: 100%;
+      min-width: 0;
       overflow: hidden;
       text-overflow: ellipsis;
       white-space: nowrap;
+      display: none;
+      opacity: 0;
+      --mdc-motion-transition: var(--mdc-motion-enabled) var(--mds-transition-fade-out);
+      transition: var(--mdc-motion-transition, none);
+    }
+
+    :host([show-label])::part(text-container) {
+      display: block;
+      opacity: 1;
+      --mdc-motion-transition: var(--mdc-motion-enabled) var(--mds-transition-fade-in),
+        var(--mds-transition-text-change);
+      transition: var(--mdc-motion-transition, none);
+    }
+
+    @supports (transition-behavior: allow-discrete) {
+      :host::part(text-container),
+      :host([show-label])::part(text-container) {
+        transition-behavior: allow-discrete;
+      }
+    }
+
+    @starting-style {
+      :host([show-label])::part(text-container) {
+        opacity: 0;
+      }
     }
 
     :host(:dir(ltr))::part(badge) {
