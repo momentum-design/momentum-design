@@ -93,7 +93,7 @@ function getDeclaration(manifest, name) {
   return manifest.modules.flatMap(module => module.declarations ?? []).find(declaration => declaration.name === name);
 }
 
-test('maps repeatable property tags to fields, generated attributes, mixin descendants, and component dependencies', () => {
+await test('maps repeatable property tags to fields, generated attributes, mixin descendants, and component dependencies', () => {
   const manifest = createManifest({
     'mixin.ts': mixinSource,
     'thing.ts': componentSource,
@@ -135,7 +135,7 @@ test('maps repeatable property tags to fields, generated attributes, mixin desce
   assert.equal(thing.members.find(member => member.name === 'internalSize')?.momentum, undefined);
 });
 
-test('does not add empty metadata or dependencies when tags are absent', () => {
+await test('does not add empty metadata or dependencies when tags are absent', () => {
   const manifest = createManifest({
     'plain.ts': `
       import { LitElement } from 'lit';
@@ -158,7 +158,52 @@ test('does not add empty metadata or dependencies when tags are absent', () => {
   );
 });
 
-test('rejects malformed property conditions instead of silently omitting them', () => {
+await test('preserves {@link} targets in property tag text', () => {
+  const manifest = createManifest({
+    'link.ts': `
+      import { LitElement } from 'lit';
+      import { property } from 'lit/decorators.js';
+      export class LinkElement extends LitElement {
+        /**
+         * @a11y See {@link Button} for labels.
+         */
+        @property({ type: String })
+        size = 'small';
+      }
+    `,
+  });
+  const size = getDeclaration(manifest, 'LinkElement').members.find(member => member.name === 'size');
+
+  assert.deepEqual(size.momentum.a11y, ['See Button for labels.']);
+});
+
+await test('maps property tags from getter accessors to manifest members and attributes', () => {
+  const manifest = createManifest({
+    'getter.ts': `
+      import { LitElement } from 'lit';
+      import { property } from 'lit/decorators.js';
+      export class GetterElement extends LitElement {
+        /**
+         * @value small - 432px width.
+         */
+        @property({ type: String, reflect: true })
+        get size(): string {
+          return 'small';
+        }
+      }
+    `,
+  });
+  const getterElement = getDeclaration(manifest, 'GetterElement');
+  const size = getterElement.members.find(member => member.name === 'size');
+  const sizeAttribute = getterElement.attributes.find(attribute => attribute.name === 'size');
+
+  assert.deepEqual(size.momentum, {
+    values: [{ value: 'small', description: '432px width.' }],
+  });
+  assert.deepEqual(sizeAttribute.momentum, size.momentum);
+});
+
+await test('rejects malformed property conditions instead of silently omitting them', () => {
   assert.throws(
     () =>
       createManifest({

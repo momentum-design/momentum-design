@@ -12,7 +12,7 @@ function getCommentText(comment) {
           return part;
         }
 
-        return part?.text ?? part?.name?.getText?.() ?? '';
+        return part?.text || part?.name?.getText?.() || '';
       })
       .join('')
       .trim();
@@ -187,7 +187,7 @@ function getDeclaration(node, moduleDoc, ts) {
 
 function applyPropertyMetadata(node, declaration, ts) {
   for (const property of node.members ?? []) {
-    if (!ts.isPropertyDeclaration(property)) {
+    if (!ts.isPropertyDeclaration(property) && !ts.isGetAccessorDeclaration(property)) {
       continue;
     }
 

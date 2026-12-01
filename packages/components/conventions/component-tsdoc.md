@@ -67,12 +67,19 @@ Example:
  *
  * @value primary - Uses the primary treatment.
  * @value secondary - Uses the secondary treatment.
- * @requires variant=primary - Required when inverted is true.
- * @related inverted
- * @a11y Provide an accessible name when the component has no visible label.
  */
 @property({ type: String })
 variant = 'primary';
+
+/**
+ * Whether to apply the inverted visual treatment.
+ *
+ * @requires variant=primary - Use the primary treatment when inverted.
+ * @related variant
+ * @a11y Ensure text and controls retain sufficient contrast.
+ */
+@property({ type: Boolean })
+inverted = false;
 ```
 
 ### @event
