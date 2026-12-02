@@ -1784,6 +1784,133 @@ const userStoriesTestCases = async (componentsPage: ComponentsPage) => {
   });
 };
 
+test.describe('mdc-popover fixed overlays', () => {
+  const fixedOverlaysHTML = `
+    <div style="display: flex; flex-direction: column; align-items: flex-start; gap: 1.5rem; width: 14rem;">
+      <mdc-button id="tooltip-trigger">Details</mdc-button>
+      <mdc-tooltip id="fixed-tooltip" triggerid="tooltip-trigger" strategy="fixed"
+        placement="right" offset="8" show-arrow delay="0,0">Settings details</mdc-tooltip>
+      <mdc-button id="nested-trigger">Open nested</mdc-button>
+      <mdc-popover id="fixed-popover" triggerid="nested-trigger" strategy="fixed"
+        placement="right" offset="8" hide-on-escape>Nested content</mdc-popover>
+      <mdc-select label="Example choice" placeholder="Choose an option" strategy="fixed"
+        style="align-self: stretch; --mdc-select-listbox-width: 12rem;">
+        <mdc-selectlistbox>
+          <mdc-option value="first" label="First option"></mdc-option>
+          <mdc-option value="second" label="Second option"></mdc-option>
+        </mdc-selectlistbox>
+      </mdc-select>
+    </div>
+  `;
+
+  const mountAndOpenParent = async (componentsPage: ComponentsPage, html: string) => {
+    const { page } = componentsPage;
+    await page.setViewportSize({ width: 640, height: 480 });
+    await componentsPage.mount({ html, clearDocument: true });
+    await page.getByRole('button', { name: 'Open settings', exact: true }).click();
+    await expect(page.locator('#outer-popover')).toBeVisible();
+  };
+
+  const openAndCaptureFixedOverlays = async (componentsPage: ComponentsPage, fileNameSuffix: string) => {
+    const { page } = componentsPage;
+    await page.getByRole('button', { name: 'Open nested', exact: true }).click();
+    await page.getByRole('combobox', { name: 'Example choice' }).click();
+    // The open Select list adds a backdrop that blocks hover, so open the Tooltip directly.
+    await componentsPage.setAttributes(page.locator('#fixed-tooltip'), { visible: '' });
+
+    for (const overlay of [page.locator('#fixed-tooltip'), page.locator('#fixed-popover'), page.getByRole('listbox')]) {
+      await expect(overlay).toBeVisible();
+      await componentsPage.waitForStablePosition(overlay);
+    }
+    await componentsPage.visualRegression.takeScreenshot('mdc-popover-fixed-overlays', {
+      source: 'userflow',
+      fileNameSuffix,
+    });
+  };
+
+  const selectFirstOptionAndClose = async (componentsPage: ComponentsPage) => {
+    const { page } = componentsPage;
+    await page.getByRole('option', { name: 'First option', exact: true }).click();
+    await expect(page.getByRole('listbox')).not.toBeVisible();
+    await expect(page.getByRole('combobox', { name: 'Example choice' })).toContainText('First option');
+    await page.keyboard.press(KEYS.ESCAPE);
+    await expect(page.locator('#fixed-popover')).not.toBeVisible();
+    await page.keyboard.press(KEYS.ESCAPE);
+    await expect(page.locator('#outer-popover')).not.toBeVisible();
+    await expect(page.getByRole('button', { name: 'Open settings', exact: true })).toBeFocused();
+  };
+
+  for (const { name, elevated, style, snapshot } of [
+    { name: 'without elevation', elevated: false, style: '', snapshot: 'no-elevation' },
+    { name: 'with elevation', elevated: true, style: '', snapshot: 'elevation' },
+    { name: 'with a custom filter', elevated: false, style: 'filter: brightness(1);', snapshot: 'custom-filter' },
+    {
+      name: 'with a backdrop filter',
+      elevated: false,
+      style: 'backdrop-filter: blur(0.25rem);',
+      snapshot: 'backdrop-filter',
+    },
+    { name: 'with elevation disabled', elevated: true, style: 'filter: none;', snapshot: 'elevation-disabled' },
+  ]) {
+    test(`should anchor fixed overlays ${name}`, async ({ componentsPage }) => {
+      // Without a filter, the Popover is not a containing block, so this content stays at the viewport origin.
+      const viewportFixedContent =
+        snapshot === 'elevation-disabled' ? '<div style="position: fixed; top: 0; left: 0;">Fixed content</div>' : '';
+      await mountAndOpenParent(
+        componentsPage,
+        `
+          <div class="${elevated ? 'mds-elevation' : ''}" style="padding: 2rem;">
+            <mdc-button id="outer-trigger">Open settings</mdc-button>
+            <mdc-popover id="outer-popover" triggerid="outer-trigger" placement="bottom-start"
+              interactive hide-on-escape focus-back-to-trigger style="${style}">
+              ${fixedOverlaysHTML}
+              ${viewportFixedContent}
+            </mdc-popover>
+          </div>
+        `,
+      );
+
+      await openAndCaptureFixedOverlays(componentsPage, snapshot);
+      await selectFirstOptionAndClose(componentsPage);
+    });
+  }
+
+  // Consumer styles can create a nearer containing block inside the Popover shadow root.
+  for (const { containingBlock, snapshot } of [
+    { containingBlock: 'will-change: transform;', snapshot: 'scrolled-will-change' },
+    { containingBlock: 'contain: layout;', snapshot: 'scrolled-contain-layout' },
+  ]) {
+    test(`should anchor fixed overlays after scrolling a shadow part with ${containingBlock}`, async ({
+      componentsPage,
+    }) => {
+      await mountAndOpenParent(
+        componentsPage,
+        `
+          <div class="mds-elevation" style="padding: 2rem;">
+            <style>
+              #outer-popover::part(popover-content) {
+                ${containingBlock}
+                height: 20rem;
+              }
+            </style>
+            <mdc-button id="outer-trigger">Open settings</mdc-button>
+            <mdc-popover id="outer-popover" triggerid="outer-trigger" placement="bottom-start"
+              interactive size hide-on-escape focus-back-to-trigger style="--mdc-popover-max-width: 22rem;">
+              <div style="padding-block: 4rem 28rem;">${fixedOverlaysHTML}</div>
+            </mdc-popover>
+          </div>
+        `,
+      );
+      await componentsPage.page
+        .locator('#outer-popover')
+        .evaluate(element => element.shadowRoot!.querySelector('[part="popover-content"]')!.scrollBy(0, 48));
+
+      await openAndCaptureFixedOverlays(componentsPage, snapshot);
+      await selectFirstOptionAndClose(componentsPage);
+    });
+  }
+});
+
 test('mdc-popover', async ({ componentsPage }) => {
   /**
    * ATTRIBUTES
@@ -1875,6 +2002,7 @@ test('mdc-popover', async ({ componentsPage }) => {
         // Popover is above the trigger.
         expect(popoverBox!.y + popoverBox!.height).toBeLessThanOrEqual(triggerBox!.y);
       }).toPass();
+      await componentsPage.waitForStablePosition(popover);
       await componentsPage.visualRegression.takeScreenshot('mdc-popover-flip-top');
 
       await trigger.evaluate((element: HTMLElement) => {
@@ -1887,6 +2015,7 @@ test('mdc-popover', async ({ componentsPage }) => {
         // Popover is below the trigger.
         expect(popoverBox!.y).toBeGreaterThanOrEqual(triggerBox!.y + triggerBox!.height);
       }).toPass();
+      await componentsPage.waitForStablePosition(popover);
       await componentsPage.visualRegression.takeScreenshot('mdc-popover-flip-bottom');
     });
   });

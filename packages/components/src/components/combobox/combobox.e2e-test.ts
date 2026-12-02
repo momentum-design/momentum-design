@@ -267,6 +267,49 @@ test.describe('Combobox Feature Scenarios', () => {
           element: comboboxSheet.getWrapperContainer(),
         });
       });
+
+      await test.step('should match the trigger width with fixed strategy', async () => {
+        const { combobox, input, dropdown } = await setup({
+          componentsPage,
+          label: defaultLabel,
+          placeholder: defaultPlaceholder,
+          options: defaultOptions,
+          strategy: 'fixed',
+        });
+        await combobox.evaluate((element: Combobox) => {
+          element.parentElement!.style.setProperty('width', '300px');
+        });
+
+        await input.click();
+        await expect(dropdown).toBeVisible();
+        await componentsPage.waitForStablePosition(dropdown);
+
+        await componentsPage.visualRegression.takeScreenshot('mdc-combobox-fixed-strategy', {
+          assertionAfterSwitchingDirection: () => componentsPage.waitForStablePosition(dropdown),
+        });
+      });
+
+      await test.step('should respect listbox width override with fixed strategy', async () => {
+        const { combobox, input, dropdown } = await setup({
+          componentsPage,
+          label: defaultLabel,
+          placeholder: defaultPlaceholder,
+          options: defaultOptions,
+          strategy: 'fixed',
+        });
+        await combobox.evaluate((element: Combobox) => {
+          element.parentElement!.style.setProperty('width', '300px');
+          element.style.setProperty('--mdc-combobox-listbox-width', '400px');
+        });
+
+        await input.click();
+        await expect(dropdown).toBeVisible();
+        await componentsPage.waitForStablePosition(dropdown);
+
+        await componentsPage.visualRegression.takeScreenshot('mdc-combobox-fixed-strategy-listbox-width-override', {
+          assertionAfterSwitchingDirection: () => componentsPage.waitForStablePosition(dropdown),
+        });
+      });
     });
 
     await test.step('accessibility attributes', async () => {
