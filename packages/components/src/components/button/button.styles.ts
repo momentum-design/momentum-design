@@ -10,7 +10,7 @@ const styles = css`
       --mdc-button-background
     ); /* Using background instead of background-color since gradients are not supported in background-color */
     border-color: var(--mdc-button-border-color);
-    border-radius: var(--mds-radius-theme-full);
+    border-radius: var(--mds-radius-theme-full); /* Updated border radius */
     color: var(--mdc-button-text-color);
     font-weight: var(--mds-font-apps-body-large-medium-font-weight);
     outline: none;
