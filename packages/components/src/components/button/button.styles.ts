@@ -14,7 +14,7 @@ const styles = css`
     color: var(--mdc-button-text-color);
     font-weight: var(--mds-font-apps-body-large-medium-font-weight);
     outline: none;
-    line-height: var(--mdc-button-line-height);
+    line-height: var(--mdc-button-line-height); 
   }
 
   :host([size='64']) {
