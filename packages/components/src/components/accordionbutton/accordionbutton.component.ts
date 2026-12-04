@@ -214,7 +214,7 @@ class AccordionButton extends KeyDownHandledMixin(KeyToActionMixin(DisabledMixin
     if (this.disabled) {
       return nothing;
     }
-    return html`<div class="body-section" ?hidden="${!this.expanded}" ?inert="${!this.expanded}">
+    return html`<div class="body-section" ?inert="${!this.expanded}">
       <div class="body-section-inner">
         <div
           id="${this.bodySectionId}"

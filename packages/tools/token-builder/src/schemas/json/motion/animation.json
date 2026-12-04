@@ -37,8 +37,8 @@
         "visibility",
         "width",
         "font-weight",
-        "display",
-        "grid-template-rows"
+        "grid-template-rows",
+        "grid-template-columns"
       ]
     },
     "AnimationFile": {

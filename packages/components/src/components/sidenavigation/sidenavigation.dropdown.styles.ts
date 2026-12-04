@@ -18,13 +18,6 @@ const styles = css`
     transition: var(--mdc-motion-transition, none);
   }
 
-  @supports (transition-behavior: allow-discrete) {
-    ::slotted(div[data-trigger]),
-    ::slotted(div[data-trigger][style*='display: none']) {
-      transition-behavior: allow-discrete;
-    }
-  }
-
   @starting-style {
     ::slotted(div[data-trigger]) {
       opacity: 0;

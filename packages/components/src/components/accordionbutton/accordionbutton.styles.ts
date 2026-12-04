@@ -33,41 +33,32 @@ const styles = css`
     width: 100%;
   }
 
+  /*
+   * The body stays rendered so its height can animate; display: none cannot interpolate.
+   * The collapsed body is removed from focus and the accessibility tree immediately by inert,
+   * and by visibility: hidden once the fade-out ends (also covering browsers without inert).
+   * The inner wrapper fades with the same timing as the body section.
+   */
   .body-section {
+    display: grid;
     width: 100%;
-    display: none;
     grid-template-rows: 0fr;
     opacity: 0;
-    --mdc-motion-transition: var(--mdc-motion-enabled) var(--mds-transition-collapse), var(--mds-transition-fade-out),
-      var(--mds-transition-collapse-display);
+    visibility: hidden;
+    --mdc-motion-transition: var(--mdc-motion-enabled) var(--mds-transition-collapse), var(--mds-transition-fade-out);
     transition: var(--mdc-motion-transition, none);
   }
 
-  .body-section:not([hidden]) {
-    display: grid;
+  :host([expanded]) .body-section {
     grid-template-rows: 1fr;
     opacity: 1;
+    visibility: visible;
     --mdc-motion-transition: var(--mdc-motion-enabled) var(--mds-transition-expand), var(--mds-transition-fade-in);
-    transition: var(--mdc-motion-transition, none);
   }
 
   .body-section-inner {
     min-height: 0;
     overflow: hidden;
-  }
-
-  @supports (transition-behavior: allow-discrete) {
-    .body-section,
-    .body-section:not([hidden]) {
-      transition-behavior: allow-discrete;
-    }
-  }
-
-  @starting-style {
-    .body-section:not([hidden]) {
-      grid-template-rows: 0fr;
-      opacity: 0;
-    }
   }
 
   :host([variant='default'][expanded])::part(header-section) {

@@ -63,8 +63,11 @@ class Banner extends Component {
   secondaryLabel?: string;
 
   /**
-   * Controls banner visibility. When set to `false`, the banner is hidden.
-   * Inside an enabled `mdc-motionprovider`, the banner collapses, slides, and fades out before it is removed from layout.
+   * Controls banner visibility. When set to `false`, the banner is hidden and its content can no longer be focused,
+   * clicked or reached by assistive technology.
+   * Inside an enabled `mdc-motionprovider`, the banner collapses, slides, and fades out.
+   * A hidden banner keeps a zero-height box, so a `gap` from a flex or grid parent still applies around it.
+   * Move focus out of the banner before hiding it.
    * @default true
    */
   @property({ type: Boolean, reflect: true })
@@ -113,7 +116,7 @@ class Banner extends Component {
 
   public override render() {
     return html`
-      <div class="banner-clip">
+      <div class="banner-clip" ?inert="${!this.visible}">
         <div class="banner-content">
           <slot name="content">
             <div part="leading">

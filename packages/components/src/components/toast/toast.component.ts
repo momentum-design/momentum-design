@@ -2,6 +2,7 @@ import type { CSSResult, PropertyValues } from 'lit';
 import { html, nothing } from 'lit';
 import { property, query, queryAssignedElements, state } from 'lit/decorators.js';
 import { ifDefined } from 'lit/directives/if-defined.js';
+import { classMap } from 'lit/directives/class-map.js';
 
 import { Component } from '../../models';
 import { FooterMixin } from '../../utils/mixins/FooterMixin';
@@ -251,7 +252,10 @@ class Toast extends FooterMixin(Component) {
         <div part="toast-content">
           ${this.renderHeader()}
           <slot name="toast-body-normal"></slot>
-          <div class="toast-body-detailed" ?hidden="${!this.isDetailVisible}" ?inert="${!this.isDetailVisible}">
+          <div
+            class="${classMap({ 'toast-body-detailed': true, expanded: this.isDetailVisible })}"
+            ?inert="${!this.isDetailVisible}"
+          >
             <div class="toast-body-detailed-inner"><slot name="toast-body-detailed"></slot></div>
           </div>
         </div>

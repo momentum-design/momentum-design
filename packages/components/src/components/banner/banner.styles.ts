@@ -24,20 +24,12 @@ const styles = css`
   }
 
   :host(:not([visible])) {
-    display: none;
     grid-template-rows: 0fr;
     opacity: 0;
+    visibility: hidden;
     transform: translateY(calc(-1 * var(--mdc-banner-slide-offset)));
     --mdc-motion-transition: var(--mdc-motion-enabled) var(--mds-transition-slide-exit), var(--mds-transition-fade-out),
-      var(--mds-transition-collapse), var(--mds-transition-collapse-display);
-    transition: var(--mdc-motion-transition, none);
-  }
-
-  @supports (transition-behavior: allow-discrete) {
-    :host,
-    :host(:not([visible])) {
-      transition-behavior: allow-discrete;
-    }
+      var(--mds-transition-collapse);
   }
 
   @starting-style {

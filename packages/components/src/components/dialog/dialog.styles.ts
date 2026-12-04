@@ -31,11 +31,17 @@ const styles = css`
     position: absolute;
     right: 50%;
     bottom: 50%;
-    display: none;
+    display: flex;
     opacity: 0;
+    visibility: hidden;
     transform: var(--mdc-dialog-transform-slide-up);
     --mdc-motion-transition: var(--mdc-motion-enabled) var(--mds-transition-slide-exit), var(--mds-transition-fade-out);
     transition: var(--mdc-motion-transition, none);
+  }
+
+  /* While the dialog animates out, clicks reach the content behind it, as with display: none. */
+  :host(:not([visible])) {
+    pointer-events: none;
   }
 
   @supports (transform: translateX(round(to-zero, 1px, 1px))) {
@@ -45,15 +51,20 @@ const styles = css`
     }
   }
 
-  :host > [part='body']:first-of-type {
+  /* The wrapper only carries inert, so its children stay flex items of the host. */
+  .dialog-content {
+    display: contents;
+  }
+
+  .dialog-content > [part='body']:first-of-type {
     padding-top: 0;
   }
 
-  :host > [part='dialog-close-btn'] {
+  .dialog-content > [part='dialog-close-btn'] {
     margin-top: 0;
   }
 
-  :host > slot[name='footer'] {
+  .dialog-content > slot[name='footer'] {
     margin-top: 0;
   }
 
@@ -69,19 +80,12 @@ const styles = css`
   }
 
   :host([visible]) {
-    display: flex;
     opacity: 1;
+    visibility: visible;
     transform: var(--mdc-dialog-transform-centered);
     --mdc-motion-transition: var(--mdc-motion-enabled) var(--mds-transition-slide-entrance),
       var(--mds-transition-fade-in);
     transition: var(--mdc-motion-transition, none);
-  }
-
-  @supports (transition-behavior: allow-discrete) {
-    :host,
-    :host([visible]) {
-      transition-behavior: allow-discrete;
-    }
   }
 
   @starting-style {

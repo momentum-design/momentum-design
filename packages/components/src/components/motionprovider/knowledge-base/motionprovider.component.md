@@ -136,17 +136,23 @@ For the tokens the provider scopes and how to use them, see the tokens package
 - **CSS only** — this integration adds no animation timers, phases, frame
   scheduling, or lifecycle delays. Transitions start from existing component
   state, from elements that Lit re-creates when content changes, or from
-  elements entering or leaving `display: none`.
-- **Entrances and exits depend on support** — entrances use
-  `@starting-style`, and exits keep `display` during the fade with
-  `transition-behavior: allow-discrete`. Browsers without these features (below
-  Chrome/Edge 117, Firefox 129, and Safari 17.5) show the final state
-  immediately. Grid expansion also snaps without grid-track interpolation. Do
-  not depend on motion to communicate a state change.
-- **Events do not wait for exits** — dialog, popover, badge, banner, and
-  navigation exits run after the state change. Existing events such as
-  `hidden` dispatch immediately, and closing content stays rendered for the
-  exit duration.
+  elements leaving `display: none`.
+- **Entrances depend on support** — entrances from `display: none` use
+  `@starting-style`. Browsers without it (below Chrome/Edge 117, Firefox 129,
+  and Safari 17.5) show the final state immediately. Grid expansion also snaps
+  without grid-track interpolation. Do not depend on motion to communicate a
+  state change.
+- **Exits never animate `display`** — `display` cannot interpolate, so content
+  hidden with `display: none` disappears without an exit. Content with an
+  animated exit stays rendered and hides with `visibility` and `inert`, as
+  described in
+  [Hiding content with an animated exit](../../../../conventions/animated-hiding.md).
+  The accordion body follows this pattern. Dialogs, popovers, badges, banners,
+  toast details, navigation labels, and checkbox and filter chip icons still
+  hide with `display: none`, so they exit immediately.
+- **Events do not wait for exits** — exits run after the state change. Existing
+  events such as `hidden` dispatch immediately, and content with an animated
+  exit stays rendered for the exit duration.
 - **Removed elements cannot exit** — the overlay backdrop and any element that
   a component removes from the DOM disappear immediately. Only the incoming
   calendar month fades in, because the outgoing month's cells are replaced;
@@ -160,9 +166,9 @@ For the tokens the provider scopes and how to use them, see the tokens package
   `disable-flip`, because CSS cannot read the side chosen by automatic
   positioning. Left and right slides mirror in right-to-left layouts only in
   browsers that support `:dir()`. Other popovers fade only.
-- **Dropdown panels fade without expanding** — `mdc-navmenuitem` sets the panel
-  `display` inline, which prevents a grid-height expansion. The panel fades in
-  and out instead.
+- **Dropdown panels fade in without expanding** — `mdc-navmenuitem` sets the
+  panel `display` inline, which prevents a grid-height expansion and an exit.
+  The panel fades in and hides immediately.
 - **Tab indicators do not track the previous tab** — the line-tab indicator
   grows from its inline-start edge. Growing from the previously selected tab
   needs JavaScript state.
@@ -172,9 +178,8 @@ For the tokens the provider scopes and how to use them, see the tokens package
   `progressFill`, and `tabIndicator`. `toggleThumb` preserves the reference
   thumb-travel timing while using a logical margin instead of a
   direction-sensitive transform, keeping existing toggle dimensions and
-  supporting the browser baseline. `collapseDisplay` retains panel display for
-  the reference collapse duration so the shorter opacity transition does not cut
-  grid collapse short.
+  supporting the browser baseline. `fadeIn` and `fadeOut` transition `opacity`
+  and `visibility`, so content that stays rendered hides when the fade ends.
 - **Components opt in** — the provider does not override any token. A component
   only reacts when its styles read the signal described above, so animation that
   does not read it is not affected.

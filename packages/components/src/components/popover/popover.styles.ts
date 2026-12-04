@@ -89,15 +89,6 @@ const styles = css`
     transition: var(--mdc-motion-transition, none);
   }
 
-  @supports (transition-behavior: allow-discrete) {
-    :host,
-    :host([disable-flip]),
-    :host([visible]),
-    :host([visible][disable-flip]) {
-      transition-behavior: allow-discrete;
-    }
-  }
-
   @starting-style {
     :host([visible]) {
       opacity: 0;

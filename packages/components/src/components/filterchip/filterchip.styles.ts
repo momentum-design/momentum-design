@@ -4,34 +4,27 @@ const styles = css`
   :host {
     --mdc-motion-transition: var(--mdc-motion-enabled) var(--mds-transition-background-color),
       var(--mds-transition-border-color);
-    transition: var(--mdc-motion-transition, none);
   }
 
+  /* The hidden icon collapses to zero width and cancels the host gap so it takes no space. */
   :host::part(icon) {
-    display: none;
+    width: 0;
+    margin-inline-start: calc(-1 * var(--mds-spacing-theme-gap-2xs));
+    overflow: hidden;
     opacity: 0;
-    --mdc-motion-transition: var(--mdc-motion-enabled) var(--mds-transition-fade-out);
+    visibility: hidden;
+    --mdc-motion-transition: var(--mdc-motion-enabled) var(--mds-transition-fade-out),
+      var(--mds-transition-inline-exit);
     transition: var(--mdc-motion-transition, none);
   }
 
   :host([selected])::part(icon) {
-    display: flex;
+    width: var(--mdc-icon-size);
+    margin-inline-start: 0;
     opacity: 1;
-    --mdc-motion-transition: var(--mdc-motion-enabled) var(--mds-transition-fade-in);
-    transition: var(--mdc-motion-transition, none);
-  }
-
-  @supports (transition-behavior: allow-discrete) {
-    :host::part(icon),
-    :host([selected])::part(icon) {
-      transition-behavior: allow-discrete;
-    }
-  }
-
-  @starting-style {
-    :host([selected])::part(icon) {
-      opacity: 0;
-    }
+    visibility: visible;
+    --mdc-motion-transition: var(--mdc-motion-enabled) var(--mds-transition-fade-in),
+      var(--mds-transition-inline-entrance);
   }
 
   :host([selected]) {

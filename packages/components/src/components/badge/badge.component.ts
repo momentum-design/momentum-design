@@ -79,8 +79,10 @@ class Badge extends IconNameMixin(Component) {
   overlay: boolean = DEFAULTS.OVERLAY;
 
   /**
-   * Controls badge visibility. When set to `false`, the badge is hidden.
-   * Inside an enabled `mdc-motionprovider`, the badge fades out before it is removed from layout.
+   * Controls badge visibility. When set to `false`, the badge is hidden and assistive technology ignores it
+   * immediately.
+   * Inside an enabled `mdc-motionprovider`, the badge fades out while it collapses to zero size.
+   * A hidden badge keeps a zero-size box, so a `gap` on its parent still applies.
    * @default true
    */
   @property({ type: Boolean, reflect: true })
@@ -92,6 +94,9 @@ class Badge extends IconNameMixin(Component) {
    */
   @property({ type: String, attribute: 'aria-label' })
   override ariaLabel: string | null = null;
+
+  /** Default ARIA semantics of the host, which ARIA attributes set on the host override. */
+  private readonly internals = this.attachInternals();
 
   /**
    * If `type` is set to `counter` and if `counter` is greater than `maxCounter`,
@@ -174,6 +179,11 @@ class Badge extends IconNameMixin(Component) {
     if (changedProperties.has('ariaLabel')) {
       this.setRoleByAriaLabel();
     }
+
+    if (changedProperties.has('visible')) {
+      // `inert` on the wrapper does not cover the host, which is the `img` when an aria-label is set.
+      this.internals.ariaHidden = this.visible ? null : 'true';
+    }
   }
 
   private renderBadgeContent(): TemplateResult {
@@ -209,7 +219,7 @@ class Badge extends IconNameMixin(Component) {
       this.overlay,
       this.getCounterText(this.maxCounter, this.counter),
     ].join('|');
-    return keyed(contentKey, content);
+    return html`<div class="badge-clip" ?inert="${!this.visible}">${keyed(contentKey, content)}</div>`;
   }
 
   public static override styles: Array<CSSResult> = [...Component.styles, ...styles];

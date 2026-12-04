@@ -51,6 +51,30 @@ describe('Animation tokens (post-build)', () => {
     });
   });
 
+  it.each(['entrance', 'exit'])('emits the border %s with the same timing as the box shadow', (direction) => {
+    const shadowTransition = css.match(new RegExp(`--mds-transition-box-shadow-${direction}: box-shadow ([^;]+);`));
+    expect(shadowTransition).not.toBeNull();
+    expect(css).toContain(`--mds-transition-border-${direction}: border-color ${shadowTransition[1]};`);
+  });
+
+  // `display` only transitions with `transition-behavior: allow-discrete`, which Firefox does not support for
+  // `display`. Hide animated content with `visibility` instead, see
+  // packages/components/conventions/animated-hiding.md.
+  it('no token should transition display', () => {
+    const displayTokens = Object.entries(source)
+      .filter(([, token]) => token.properties?.includes('display'))
+      .map(([name]) => name);
+    expect(displayTokens).toStrictEqual([]);
+    expect(css).not.toMatch(/--mds-transition-[\w-]+:[^;]*\bdisplay\b/);
+  });
+
+  // `visibility` is still `hidden` at the start of a hidden-to-visible transition, so `focus()` called as content is
+  // shown would fail. Only the exit transitions `visibility`.
+  it('fade-in should not transition visibility', () => {
+    expect(source.fadeIn.properties).toStrictEqual(['opacity']);
+    expect(source.fadeOut.properties).toStrictEqual(['opacity', 'visibility']);
+  });
+
   it('no CSS variable should have an empty or unresolved value', () => {
     const varLines = css.split('\n').filter((l) => l.trim().startsWith('--'));
     expect(varLines.length).toBeGreaterThan(0);

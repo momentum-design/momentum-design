@@ -185,37 +185,28 @@ const styles = [
       background-color: var(--mdc-navmenuitem-disabled-color);
     }
 
+    /* The hidden label collapses to zero width and cancels the host gap so the icon stays centered. */
     :host::part(text-container) {
-      width: 100%;
+      width: 0;
       min-width: 0;
+      margin-inline-start: -0.5rem;
       overflow: hidden;
       text-overflow: ellipsis;
       white-space: nowrap;
-      display: none;
       opacity: 0;
-      --mdc-motion-transition: var(--mdc-motion-enabled) var(--mds-transition-fade-out);
+      visibility: hidden;
+      --mdc-motion-transition: var(--mdc-motion-enabled) var(--mds-transition-fade-out),
+        var(--mds-transition-inline-exit);
       transition: var(--mdc-motion-transition, none);
     }
 
     :host([show-label])::part(text-container) {
-      display: block;
+      width: 100%;
+      margin-inline-start: 0;
       opacity: 1;
+      visibility: visible;
       --mdc-motion-transition: var(--mdc-motion-enabled) var(--mds-transition-fade-in),
-        var(--mds-transition-text-change);
-      transition: var(--mdc-motion-transition, none);
-    }
-
-    @supports (transition-behavior: allow-discrete) {
-      :host::part(text-container),
-      :host([show-label])::part(text-container) {
-        transition-behavior: allow-discrete;
-      }
-    }
-
-    @starting-style {
-      :host([show-label])::part(text-container) {
-        opacity: 0;
-      }
+        var(--mds-transition-inline-entrance), var(--mds-transition-text-change);
     }
 
     :host(:dir(ltr))::part(badge) {

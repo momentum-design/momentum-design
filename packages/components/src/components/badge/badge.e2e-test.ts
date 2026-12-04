@@ -183,3 +183,62 @@ test.describe.parallel('mdc-Badge', () => {
     await testToRun(componentsPage);
   });
 });
+
+test('mdc-badge hidden', async ({ componentsPage, browserName }) => {
+  const { page } = componentsPage;
+  await componentsPage.mount({
+    html: `
+      <mdc-motionprovider motion="full">
+        <mdc-badge type="${TYPE.COUNTER}" counter="5" aria-label="5 new messages"></mdc-badge>
+      </mdc-motionprovider>
+    `,
+    clearDocument: true,
+  });
+  // Long durations keep the exit transition running while its accessibility is checked.
+  await page.addStyleTag({
+    content: `
+      mdc-motionprovider.mds-animation {
+        --mds-transition-fade-out: opacity 5s linear, visibility 5s linear;
+        --mds-transition-collapse: grid-template-rows 5s linear;
+        --mds-transition-collapse-inline: grid-template-columns 5s linear;
+      }
+    `,
+  });
+  const badge = page.locator('mdc-badge');
+  const finishAnimations = () => badge.evaluate(element => element.getAnimations().forEach(animation => animation.finish()));
+  await finishAnimations();
+  const visibleBox = await badge.boundingBox();
+
+  await test.step('visible badge is in the accessibility tree and takes space', async () => {
+    if (browserName === 'chromium') {
+      expect(await componentsPage.accessibility.isIgnoredInAccessibilityTree('mdc-badge')).toBe(false);
+    }
+    expect(visibleBox?.width).toBeGreaterThan(0);
+    expect(visibleBox?.height).toBeGreaterThan(0);
+  });
+
+  await test.step('badge leaves the accessibility tree while it animates out', async () => {
+    await badge.evaluate(element => element.removeAttribute('visible'));
+    await expect.poll(() => badge.evaluate(element => element.getAnimations().length)).toBeGreaterThan(0);
+    if (browserName === 'chromium') {
+      expect(await componentsPage.accessibility.isIgnoredInAccessibilityTree('mdc-badge')).toBe(true);
+    }
+    await expect(badge).toBeVisible();
+  });
+
+  await test.step('hidden badge is not painted and takes no space', async () => {
+    await finishAnimations();
+    await expect(badge).toBeHidden();
+    await expect(badge).toHaveCSS('width', '0px');
+    await expect(badge).toHaveCSS('height', '0px');
+  });
+
+  await test.step('shown badge returns to the accessibility tree and its size', async () => {
+    await badge.evaluate(element => element.setAttribute('visible', ''));
+    await finishAnimations();
+    if (browserName === 'chromium') {
+      expect(await componentsPage.accessibility.isIgnoredInAccessibilityTree('mdc-badge')).toBe(false);
+    }
+    expect(await badge.boundingBox()).toStrictEqual(visibleBox);
+  });
+});

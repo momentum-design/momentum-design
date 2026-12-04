@@ -74,6 +74,25 @@ const loadMotionTokens = (page: Page) =>
     ),
   );
 
+const getBorderAndShadowTransitions = (element: Locator) =>
+  element.evaluate(target =>
+    target
+      .getAnimations()
+      .filter(
+        (animation): animation is CSSTransition =>
+          animation instanceof CSSTransition &&
+          ['border-top-color', 'box-shadow'].includes(animation.transitionProperty),
+      )
+      .map(animation => ({
+        property: animation.transitionProperty,
+        duration: animation.effect?.getTiming().duration,
+      }))
+      .sort((a, b) => a.property.localeCompare(b.property)),
+  );
+
+const finishElementTransitions = (element: Locator) =>
+  element.evaluate(target => target.getAnimations().forEach(animation => animation.finish()));
+
 test.describe('mdc-motionprovider', () => {
   test.describe('component transitions', () => {
     (
@@ -86,6 +105,208 @@ test.describe('mdc-motionprovider', () => {
         { motion: null, reducedMotion: 'no-preference', enabled: false },
       ] as const
     ).forEach(({ motion, reducedMotion, enabled }) => {
+      [
+        {
+          name: 'button host',
+          markup: '<mdc-button id="focus-target">Focus me</mdc-button>',
+          focusSelector: '#focus-target',
+          ringSelector: '#focus-target',
+        },
+        {
+          name: 'input container',
+          markup: '<mdc-input id="focus-target" label="Name"></mdc-input>',
+          focusSelector: '#focus-target input',
+          ringSelector: '#focus-target [part="input-container"]',
+        },
+        {
+          name: 'radio indicator',
+          markup: '<mdc-radio id="focus-target" label="Choice"></mdc-radio>',
+          focusSelector: '#focus-target',
+          ringSelector: '#focus-target [part="radio-indicator"]',
+        },
+        {
+          name: 'radio custom indicator host',
+          markup: '<mdc-radio id="focus-target" label="Choice"><span slot="indicator">Custom</span></mdc-radio>',
+          focusSelector: '#focus-target',
+          ringSelector: '#focus-target',
+        },
+        {
+          name: 'filter chip host',
+          markup: '<mdc-filterchip id="focus-target" label="Filter"></mdc-filterchip>',
+          focusSelector: '#focus-target',
+          ringSelector: '#focus-target',
+        },
+      ].forEach(({ name, markup, focusSelector, ringSelector }) => {
+        test(`runs shared focus motion=${enabled} on ${name} with provider=${motion} and preference=${reducedMotion}`, async ({
+          componentsPage,
+        }) => {
+          const { page } = componentsPage;
+          await emulateSystemMotion(page, reducedMotion);
+          const content = `
+            <div class="mds-motion mds-animation">
+              <button id="before" type="button">Before</button>
+              ${markup}
+            </div>
+          `;
+          await componentsPage.mount({
+            html: motion ? `<mdc-motionprovider motion="${motion}">${content}</mdc-motionprovider>` : content,
+          });
+          await loadMotionTokens(page);
+          await page.addStyleTag({
+            content: `.mds-animation {
+              --mds-transition-box-shadow-entrance: box-shadow 2s cubic-bezier(0, 0, 0.2, 1);
+              --mds-transition-box-shadow-exit: box-shadow 1s cubic-bezier(0.5, 0, 1, 1);
+            }`,
+          });
+
+          const focusTarget = page.locator(focusSelector);
+          const ring = page.locator(ringSelector);
+          const shadowTransitions = () =>
+            ring.evaluate(element =>
+              element
+                .getAnimations()
+                .filter(
+                  animation => animation instanceof CSSTransition && animation.transitionProperty === 'box-shadow',
+                )
+                .map(animation => ({
+                  duration: animation.effect?.getTiming().duration,
+                  easing: animation.effect?.getTiming().easing,
+                })),
+            );
+          const finishTransitions = () =>
+            ring.evaluate(element => element.getAnimations().forEach(animation => animation.finish()));
+
+          await page.keyboard.press('Tab');
+          await expect(page.locator('#before')).toBeFocused();
+          await expect(ring).toHaveCSS('box-shadow', 'none');
+          await expect.poll(shadowTransitions).toStrictEqual([]);
+
+          await focusTarget.focus();
+          await expect(focusTarget).toBeFocused();
+          await expect
+            .poll(shadowTransitions)
+            .toStrictEqual(enabled ? [{ duration: 2_000, easing: 'cubic-bezier(0, 0, 0.2, 1)' }] : []);
+          await finishTransitions();
+          await expect(ring).not.toHaveCSS('box-shadow', 'none');
+
+          await page.locator('#before').focus();
+          await expect(focusTarget).not.toBeFocused();
+          await expect
+            .poll(shadowTransitions)
+            .toStrictEqual(enabled ? [{ duration: 1_000, easing: 'cubic-bezier(0.5, 0, 1, 1)' }] : []);
+          await finishTransitions();
+          await expect(ring).toHaveCSS('box-shadow', 'none');
+
+          if (enabled) {
+            await focusTarget.focus();
+            await expect
+              .poll(shadowTransitions)
+              .toStrictEqual([{ duration: 2_000, easing: 'cubic-bezier(0, 0, 0.2, 1)' }]);
+            await setMotion(page.locator('mdc-motionprovider'), 'off');
+            await expect.poll(shadowTransitions).toStrictEqual([]);
+            await expect(ring).not.toHaveCSS('box-shadow', 'none');
+            await page.locator('#before').focus();
+            await expect.poll(shadowTransitions).toStrictEqual([]);
+            await expect(ring).toHaveCSS('box-shadow', 'none');
+          }
+        });
+      });
+
+      test(`runs textarea border motion=${enabled} with provider=${motion} and preference=${reducedMotion}`, async ({
+        componentsPage,
+      }) => {
+        const { page } = componentsPage;
+        await emulateSystemMotion(page, reducedMotion);
+        const content = `
+          <div class="mds-motion mds-animation">
+            <button id="before" type="button">Before</button>
+            <mdc-textarea id="focus-target" label="Description"
+              style="--mds-color-theme-outline-input-normal: rgb(0, 0, 0);
+                     --mds-color-theme-outline-input-active: rgb(255, 0, 0)">
+            </mdc-textarea>
+          </div>
+        `;
+        await componentsPage.mount({
+          html: motion ? `<mdc-motionprovider motion="${motion}">${content}</mdc-motionprovider>` : content,
+        });
+        await loadMotionTokens(page);
+        await page.addStyleTag({
+          content: `.mds-animation {
+            --mds-transition-border-entrance: border-color 5s cubic-bezier(0, 0, 0.2, 1);
+            --mds-transition-border-exit: border-color 4s cubic-bezier(0.5, 0, 1, 1);
+            --mds-transition-box-shadow-entrance: box-shadow 5s cubic-bezier(0, 0, 0.2, 1);
+            --mds-transition-box-shadow-exit: box-shadow 4s cubic-bezier(0.5, 0, 1, 1);
+          }`,
+        });
+
+        const focusTarget = page.locator('#focus-target textarea');
+        const container = page.locator('#focus-target [part="textarea-container"]');
+        const transitions = () => getBorderAndShadowTransitions(container);
+        const entranceBorder = { property: 'border-top-color', duration: 5_000 };
+        const entranceShadow = { property: 'box-shadow', duration: 5_000 };
+        const exitBorder = { property: 'border-top-color', duration: 4_000 };
+        const exitShadow = { property: 'box-shadow', duration: 4_000 };
+
+        await page.locator('#before').focus();
+        await expect(container).toHaveCSS('border-top-color', 'rgb(0, 0, 0)');
+        await expect(container).toHaveCSS('box-shadow', 'none');
+        await expect.poll(transitions).toStrictEqual([]);
+
+        await focusTarget.focus();
+        await expect(focusTarget).toBeFocused();
+        await expect.poll(transitions).toStrictEqual(enabled ? [entranceBorder, entranceShadow] : []);
+        if (enabled) {
+          await expect(container).toHaveCSS(
+            'transition-timing-function',
+            'cubic-bezier(0, 0, 0.2, 1), cubic-bezier(0, 0, 0.2, 1)',
+          );
+        }
+        await finishElementTransitions(container);
+        await expect(container).toHaveCSS('border-top-color', 'rgb(255, 0, 0)');
+        await expect(container).not.toHaveCSS('box-shadow', 'none');
+
+        await page.locator('#before').focus();
+        await expect(focusTarget).not.toBeFocused();
+        await expect.poll(transitions).toStrictEqual(enabled ? [exitBorder, exitShadow] : []);
+        if (enabled) {
+          await expect(container).toHaveCSS(
+            'transition-timing-function',
+            'cubic-bezier(0.5, 0, 1, 1), cubic-bezier(0.5, 0, 1, 1)',
+          );
+        }
+        await finishElementTransitions(container);
+        await expect(container).toHaveCSS('border-top-color', 'rgb(0, 0, 0)');
+        await expect(container).toHaveCSS('box-shadow', 'none');
+
+        await container.hover({ position: { x: 20, y: 3 } });
+        await page.mouse.down();
+        try {
+          await expect.poll(() => container.evaluate(element => element.matches(':active'))).toBe(true);
+          await expect(focusTarget).not.toBeFocused();
+          await expect.poll(transitions).toStrictEqual(enabled ? [entranceBorder] : []);
+          await finishElementTransitions(container);
+          await expect(container).toHaveCSS('border-top-color', 'rgb(255, 0, 0)');
+        } finally {
+          await page.mouse.up();
+        }
+        await expect.poll(transitions).toStrictEqual(enabled ? [exitBorder] : []);
+        await finishElementTransitions(container);
+        await expect(container).toHaveCSS('border-top-color', 'rgb(0, 0, 0)');
+
+        if (enabled) {
+          await focusTarget.focus();
+          await expect.poll(transitions).toStrictEqual([entranceBorder, entranceShadow]);
+          await setMotion(page.locator('mdc-motionprovider'), 'off');
+          await expect.poll(transitions).toStrictEqual([]);
+          await expect(container).toHaveCSS('border-top-color', 'rgb(255, 0, 0)');
+          await expect(container).not.toHaveCSS('box-shadow', 'none');
+          await page.locator('#before').focus();
+          await expect.poll(transitions).toStrictEqual([]);
+          await expect(container).toHaveCSS('border-top-color', 'rgb(0, 0, 0)');
+          await expect(container).toHaveCSS('box-shadow', 'none');
+        }
+      });
+
       test(`runs hover motion=${enabled} with provider=${motion} and preference=${reducedMotion}`, async ({
         componentsPage,
       }) => {
@@ -128,6 +349,48 @@ test.describe('mdc-motionprovider', () => {
         }
         expect(await button.evaluate(element => getComputedStyle(element).backgroundColor)).not.toBe(initialColor);
       });
+    });
+
+    test('preserves the textarea validation border while its focus ring animates', async ({ componentsPage }) => {
+      const { page } = componentsPage;
+      await componentsPage.mount({
+        html: `
+          <mdc-motionprovider motion="full">
+            <div class="mds-motion mds-animation">
+              <button id="before" type="button">Before</button>
+              <mdc-textarea id="focus-target" label="Description" help-text="Invalid" help-text-type="error"
+                style="--mds-color-theme-text-error-normal: rgb(0, 0, 255);
+                       --mds-color-theme-outline-input-active: rgb(255, 0, 0)">
+              </mdc-textarea>
+            </div>
+          </mdc-motionprovider>
+        `,
+      });
+      await loadMotionTokens(page);
+      await page.addStyleTag({
+        content: `.mds-animation {
+          --mds-transition-box-shadow-entrance: box-shadow 5s linear;
+          --mds-transition-box-shadow-exit: box-shadow 4s linear;
+        }`,
+      });
+
+      const focusTarget = page.locator('#focus-target textarea');
+      const container = page.locator('#focus-target [part="textarea-container"]');
+      const transitions = () => getBorderAndShadowTransitions(container);
+      await page.locator('#before').focus();
+      await expect(container).toHaveCSS('border-top-color', 'rgb(0, 0, 255)');
+
+      await focusTarget.focus();
+      await expect.poll(transitions).toStrictEqual([{ property: 'box-shadow', duration: 5_000 }]);
+      await expect(container).toHaveCSS('border-top-color', 'rgb(0, 0, 255)');
+      await finishElementTransitions(container);
+      await expect(container).not.toHaveCSS('box-shadow', 'none');
+
+      await page.locator('#before').focus();
+      await expect.poll(transitions).toStrictEqual([{ property: 'box-shadow', duration: 4_000 }]);
+      await expect(container).toHaveCSS('border-top-color', 'rgb(0, 0, 255)');
+      await finishElementTransitions(container);
+      await expect(container).toHaveCSS('box-shadow', 'none');
     });
 
     test('preserves existing progress motion outside a provider even with motion tokens loaded', async ({
