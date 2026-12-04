@@ -56,6 +56,7 @@ class MenuPopover extends Popover {
 
   constructor() {
     super();
+    this.showArrow = false;
     this.addEventListener('keydown', this.handleKeyDown);
     this.addEventListener('keyup', this.handleKeyUp);
     this.addEventListener('created', this.handleItemCreation);
@@ -124,7 +125,6 @@ class MenuPopover extends Popover {
     this.hideOnEscape = true;
     this.hideOnOutsideClick = true;
     this.interactive = true;
-    this.showArrow = false;
     this.closeButton = false;
     this.closeButtonAriaLabel = null;
   }
