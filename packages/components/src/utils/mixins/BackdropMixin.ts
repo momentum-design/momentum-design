@@ -98,6 +98,14 @@ export const BackdropMixin = <T extends Constructor<LitElement>>(superClass: T) 
           height: 100%;
           background: ${bgColor};
           z-index: ${this.zIndex + OVERLAY_BACKDROP_Z_INDEX_OFFSET};
+          opacity: 1;
+          --mdc-motion-transition: var(--mdc-motion-enabled) var(--mds-transition-fade-in);
+          transition: var(--mdc-motion-transition, none);
+        }
+        @starting-style {
+          .${classNamePrefix}-backdrop {
+            opacity: 0;
+          }
         }
       `;
       backdrop.appendChild(styleElement);

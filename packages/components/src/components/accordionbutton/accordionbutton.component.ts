@@ -214,17 +214,18 @@ class AccordionButton extends KeyDownHandledMixin(KeyToActionMixin(DisabledMixin
     if (this.disabled) {
       return nothing;
     }
-    if (this.expanded) {
-      return html`<div
-        id="${this.bodySectionId}"
-        aria-labelledby="${this.headSectionId}"
-        part="body-section"
-        role="${ROLE.REGION}"
-      >
-        <slot></slot>
-      </div>`;
-    }
-    return nothing;
+    return html`<div class="body-section" ?inert="${!this.expanded}">
+      <div class="body-section-inner">
+        <div
+          id="${this.bodySectionId}"
+          aria-labelledby="${this.headSectionId}"
+          part="body-section"
+          role="${ROLE.REGION}"
+        >
+          <slot></slot>
+        </div>
+      </div>
+    </div>`;
   }
 
   override updated(changedProperties: PropertyValues): void {

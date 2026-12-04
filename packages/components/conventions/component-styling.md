@@ -210,6 +210,10 @@ by using CSS. As a last resort we should fall back to Animations like the Lottie
 files which are stored in
 [@momentum-design/animations](https://github.com/momentum-design/momentum-design/tree/main/packages/assets/animations)
 
+When content animates from visible to hidden, do not hide it with
+`display: none`. Follow
+[Hiding content with an animated exit](./animated-hiding.md).
+
 ## Prioritizing CSS parts over unnecessary classes
 
 Whenever applicable, prioritize using CSS parts instead of unnecessary class

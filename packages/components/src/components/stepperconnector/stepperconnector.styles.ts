@@ -12,6 +12,8 @@ const styles = css`
     width: 100%;
     height: 0.0625rem;
     background: var(--mdc-stepperconnector-incomplete-background);
+    --mdc-motion-transition: var(--mdc-motion-enabled) var(--mds-transition-background-color);
+    transition: var(--mdc-motion-transition, none);
   }
   :host([status='complete'])::part(connector) {
     background: var(--mdc-stepperconnector-complete-background);

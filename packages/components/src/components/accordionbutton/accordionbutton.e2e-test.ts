@@ -1,3 +1,5 @@
+import type { Locator } from '@playwright/test';
+
 import { ComponentsPage, test, expect } from '../../../config/playwright/setup';
 import StickerSheet from '../../../config/playwright/setup/utils/Stickersheet';
 import type { Size } from '../accordiongroup/accordiongroup.types';
@@ -327,6 +329,135 @@ test.describe('AccordionButton Feature Scenarios', () => {
         await expect(headerButtonSection).toHaveAttribute('aria-expanded', 'false');
         await expect(disabledClickPromise).not.toEventEmitted();
       });
+    });
+  });
+});
+
+test.describe('AccordionButton collapsed body accessibility', () => {
+  // Long durations keep the collapse transition running while its accessibility is checked.
+  const SLOW_MOTION_STYLES = `
+    mdc-motionprovider.mds-animation {
+      --mds-transition-expand: grid-template-rows 5s linear;
+      --mds-transition-collapse: grid-template-rows 5s linear;
+      --mds-transition-fade-in: opacity 5s linear;
+      --mds-transition-fade-out: opacity 5s linear, visibility 5s linear;
+    }
+  `;
+
+  const mountWithFocusableBody = async (componentsPage: ComponentsPage, motion?: 'full') => {
+    const accordionMarkup = `
+      <button id="before" type="button">Before</button>
+      <mdc-accordionbutton header-text="${defaultHeaderText}">
+        <button id="body-action" type="button">Body action</button>
+      </mdc-accordionbutton>
+      <button id="after" type="button">After</button>
+    `;
+    await componentsPage.mount({
+      html: motion ? `<mdc-motionprovider motion="${motion}">${accordionMarkup}</mdc-motionprovider>` : accordionMarkup,
+      clearDocument: true,
+    });
+    if (motion) {
+      await componentsPage.page.addStyleTag({ content: SLOW_MOTION_STYLES });
+    }
+
+    const { page } = componentsPage;
+    const accordionButton = page.locator('mdc-accordionbutton');
+    await accordionButton.waitFor();
+
+    return {
+      page,
+      accordionButton,
+      headerButton: accordionButton.locator('[part="header-section"]'),
+      bodyAction: page.locator('#body-action'),
+      before: page.locator('#before'),
+      after: page.locator('#after'),
+    };
+  };
+
+  const getRunningBodyTransitions = (accordionButton: Locator) =>
+    accordionButton.evaluate(element =>
+      (element.shadowRoot?.querySelector('.body-section')?.getAnimations() ?? [])
+        .filter((animation): animation is CSSTransition => animation instanceof CSSTransition)
+        .map(animation => animation.transitionProperty)
+        .sort(),
+    );
+
+  const finishBodyTransitions = (accordionButton: Locator) =>
+    accordionButton.evaluate(element =>
+      element.shadowRoot
+        ?.querySelector('.body-section')
+        ?.getAnimations({ subtree: true })
+        .forEach(animation => animation.finish()),
+    );
+
+  test('keeps collapsed body content out of the tab order and accessibility tree', async ({ componentsPage }) => {
+    const { page, headerButton, bodyAction, before, after } = await mountWithFocusableBody(componentsPage);
+    const bodyActionByRole = page.getByRole('button', { name: 'Body action' });
+
+    await test.step('collapsed body is skipped by keyboard and hidden from assistive technology', async () => {
+      await before.focus();
+      await page.keyboard.press(KEYS.TAB);
+      await expect(headerButton).toBeFocused();
+      await page.keyboard.press(KEYS.TAB);
+      await expect(after).toBeFocused();
+      await expect(bodyActionByRole).toBeHidden();
+      await expect(page.getByRole(ROLE.REGION)).toBeHidden();
+    });
+
+    await test.step('expanded body is reachable by keyboard and exposed to assistive technology', async () => {
+      await headerButton.click();
+      await expect(bodyActionByRole).toBeVisible();
+      await expect(page.getByRole(ROLE.REGION)).toBeVisible();
+      await headerButton.focus();
+      await page.keyboard.press(KEYS.TAB);
+      await expect(bodyAction).toBeFocused();
+    });
+
+    await test.step('collapsing moves focus out of the body and hides it again', async () => {
+      await page.locator('mdc-accordionbutton').evaluate(element => element.removeAttribute('expanded'));
+      await expect(bodyAction).not.toBeFocused();
+      await expect(bodyActionByRole).toBeHidden();
+      await headerButton.focus();
+      await page.keyboard.press(KEYS.TAB);
+      await expect(after).toBeFocused();
+    });
+  });
+
+  test('keeps body content unreachable while the collapse animates', async ({ componentsPage, browserName }) => {
+    const { page, accordionButton, headerButton, bodyAction, after } = await mountWithFocusableBody(
+      componentsPage,
+      'full',
+    );
+
+    await test.step('body is reachable as soon as the expansion starts', async () => {
+      await headerButton.click();
+      await expect
+        .poll(() => getRunningBodyTransitions(accordionButton))
+        .toStrictEqual(['grid-template-rows', 'opacity', 'visibility']);
+      await headerButton.focus();
+      await page.keyboard.press(KEYS.TAB);
+      await expect(bodyAction).toBeFocused();
+      await finishBodyTransitions(accordionButton);
+    });
+
+    await test.step('body is unreachable while the collapse is still visible', async () => {
+      await headerButton.click();
+      await expect
+        .poll(() => getRunningBodyTransitions(accordionButton))
+        .toStrictEqual(['grid-template-rows', 'opacity', 'visibility']);
+      await expect(bodyAction).not.toBeFocused();
+      await headerButton.focus();
+      await page.keyboard.press(KEYS.TAB);
+      await expect(after).toBeFocused();
+
+      // Playwright role queries ignore inert, so the accessibility tree is read from Chromium directly.
+      if (browserName === 'chromium') {
+        expect(await componentsPage.accessibility.isIgnoredInAccessibilityTree('#body-action')).toBe(true);
+      }
+
+      await expect(page.getByRole('button', { name: 'Body action' })).toBeVisible();
+      await finishBodyTransitions(accordionButton);
+      await expect(page.getByRole('button', { name: 'Body action' })).toBeHidden();
     });
   });
 });

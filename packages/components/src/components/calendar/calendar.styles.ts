@@ -72,6 +72,18 @@ const styles = css`
     display: contents;
   }
 
+  .calendar-week > .calendar-day-wrapper {
+    opacity: 1;
+    --mdc-motion-transition: var(--mdc-motion-enabled) var(--mds-transition-fade-in);
+    transition: var(--mdc-motion-transition, none);
+  }
+
+  @starting-style {
+    .calendar-week > .calendar-day-wrapper {
+      opacity: 0;
+    }
+  }
+
   /* Range fill is rendered via a ::before pseudo aligned to the
      day-circle (1.75rem) instead of filling the full grid column, so the rounded
      ends line up with the today/selected circle. */
@@ -83,18 +95,26 @@ const styles = css`
     position: relative;
   }
 
-  .calendar-day-wrapper.in-range::before {
+  .calendar-day-wrapper::before {
     content: '';
     position: absolute;
     top: 0;
     bottom: 0;
     inset-inline-start: 0;
     inset-inline-end: 0;
-    background: var(--mdc-calendar-range-bg);
-    border-top: 1px solid var(--mdc-calendar-day-selected-bg);
-    border-bottom: 1px solid var(--mdc-calendar-day-selected-bg);
+    background: transparent;
+    border-top: 1px solid transparent;
+    border-bottom: 1px solid transparent;
     z-index: 0;
     pointer-events: none;
+    --mdc-motion-transition: var(--mdc-motion-enabled) var(--mds-transition-background-color),
+      var(--mds-transition-border-color);
+    transition: var(--mdc-motion-transition, none);
+  }
+
+  .calendar-day-wrapper.in-range::before {
+    background: var(--mdc-calendar-range-bg);
+    border-color: var(--mdc-calendar-day-selected-bg);
   }
 
   .calendar-day-wrapper.in-range > .calendar-day {
@@ -102,11 +122,11 @@ const styles = css`
     z-index: 1;
   }
 
-  .calendar-day-wrapper.range-preview::before {
+  .calendar-day-wrapper.in-range.range-preview::before {
     background: var(--mdc-calendar-range-preview-bg);
   }
 
-  .calendar-day-wrapper.range-start::before,
+  .calendar-day-wrapper.in-range.range-start::before,
   .calendar-day-wrapper.in-range:first-child::before {
     inset-inline-start: calc(50% - 0.875rem);
     border-start-start-radius: 0.875rem;
@@ -114,7 +134,7 @@ const styles = css`
     border-inline-start: 1px solid var(--mdc-calendar-day-selected-bg);
   }
 
-  .calendar-day-wrapper.range-end::before,
+  .calendar-day-wrapper.in-range.range-end::before,
   .calendar-day-wrapper.in-range:last-child::before {
     inset-inline-end: calc(50% - 0.875rem);
     border-start-end-radius: 0.875rem;
@@ -140,6 +160,9 @@ const styles = css`
     outline: none;
     font-family: inherit;
     box-sizing: border-box;
+    --mdc-motion-transition: var(--mdc-motion-enabled) var(--mds-transition-background-color),
+      var(--mds-transition-border-color);
+    transition: var(--mdc-motion-transition, none);
   }
 
   .calendar-day:hover:not(.disabled):not(.outside-month):not(.selected) {

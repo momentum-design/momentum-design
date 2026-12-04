@@ -454,3 +454,59 @@ test('mdc-banner', async ({ componentsPage }) => {
     });
   });
 });
+
+test('mdc-banner hidden', async ({ componentsPage, browserName }) => {
+  const { page } = componentsPage;
+  await componentsPage.mount({
+    html: `
+      <mdc-motionprovider motion="full">
+        <button id="before-banner">Before Banner</button>
+        <mdc-banner label="Hidden banner">
+          <mdc-button slot="trailing-actions" id="banner-action">Action</mdc-button>
+        </mdc-banner>
+        <button id="after-banner">After Banner</button>
+      </mdc-motionprovider>
+    `,
+    clearDocument: true,
+  });
+  // Long durations keep the exit transition running while its accessibility is checked.
+  await page.addStyleTag({
+    content: `
+      mdc-motionprovider.mds-animation {
+        --mds-transition-fade-out: opacity 5s linear, visibility 5s linear;
+        --mds-transition-collapse: grid-template-rows 5s linear;
+        --mds-transition-slide-exit: transform 5s linear;
+      }
+    `,
+  });
+
+  const banner = page.locator('mdc-banner');
+  const action = page.locator('#banner-action');
+  const before = page.locator('#before-banner');
+  const after = page.locator('#after-banner');
+
+  await test.step('visible banner actions are reachable by keyboard', async () => {
+    await before.focus();
+    await componentsPage.actionability.pressTab();
+    await expect(action).toBeFocused();
+  });
+
+  await test.step('banner actions are unreachable while the banner animates out', async () => {
+    await banner.evaluate(element => element.removeAttribute('visible'));
+    await expect.poll(() => banner.evaluate(element => element.getAnimations().length)).toBeGreaterThan(0);
+    await expect(action).not.toBeFocused();
+    await before.focus();
+    await componentsPage.actionability.pressTab();
+    await expect(after).toBeFocused();
+    if (browserName === 'chromium') {
+      expect(await componentsPage.accessibility.isIgnoredInAccessibilityTree('#banner-action')).toBe(true);
+    }
+    await expect(action).toBeVisible();
+  });
+
+  await test.step('hidden banner is not painted and takes no space', async () => {
+    await banner.evaluate(element => element.getAnimations().forEach(animation => animation.finish()));
+    await expect(action).toBeHidden();
+    await expect(banner).toHaveCSS('height', '0px');
+  });
+});

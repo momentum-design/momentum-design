@@ -2,6 +2,7 @@ import type { CSSResult, PropertyValueMap } from 'lit';
 import { html, nothing } from 'lit';
 import { property, state } from 'lit/decorators.js';
 import { classMap } from 'lit/directives/class-map.js';
+import { keyed } from 'lit/directives/keyed.js';
 
 import { Component } from '../../models';
 import { KeyDownHandledMixin } from '../../utils/mixins/KeyDownHandledMixin';
@@ -569,8 +570,14 @@ class Calendar extends KeyDownHandledMixin(KeyToActionMixin(Component)) {
         <div class="calendar-row calendar-weekdays" role="row">
           ${weekdays.map(day => html`<span class="calendar-weekday" role="columnheader">${day}</span>`)}
         </div>
-        ${grid.map(
-          week => html` <div class="calendar-row" role="row">${week.days.map(day => this.renderDay(day))}</div> `,
+        ${keyed(
+          `${this.displayYear}-${this.displayMonth}`,
+          html`${grid.map(
+            week =>
+              html` <div class="calendar-row calendar-week" role="row">
+                ${week.days.map(day => this.renderDay(day))}
+              </div>`,
+          )}`,
         )}
       </div>
     `;

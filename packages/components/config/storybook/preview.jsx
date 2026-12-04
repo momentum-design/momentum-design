@@ -18,6 +18,7 @@ import { eventsEnhancer } from './enhancers/eventsEnhancer';
 import { disableSlotControls } from './enhancers/disableSlotControls';
 import { sortArgTypes } from './enhancers/sortArgTypes';
 import { withSpatialNavigationProviderDecorator } from './provider/spatialNavigationProviderDecorator';
+import { withMotionProvider } from './provider/motionProvider';
 
 const cssProperties = [];
 
@@ -173,6 +174,7 @@ const preview = {
     withThemeProvider,
     withIconProvider,
     withIllustrationProvider,
+    withMotionProvider,
   ],
   globalTypes: {
     theme: {
@@ -185,6 +187,21 @@ const preview = {
         // Array of plain string values or MenuItem shape (see below)
         items: themes.map(theme => theme.displayName),
         // Change title based on selected value
+        dynamicTitle: true,
+      },
+    },
+    motion: {
+      description: 'Motion mode applied through mdc-motionprovider. More details in the "Motion Provider" docs',
+      defaultValue: 'off',
+      toolbar: {
+        title: 'Motion',
+        // @storybook/icons bundled with Storybook 9 has no SparkleIcon, so the closest legacy icon is used.
+        icon: 'lightning',
+        items: [
+          { value: 'off', title: 'Motion Off' },
+          { value: 'full', title: 'Motion Full' },
+          { value: 'system', title: 'Motion System (prefers-reduced-motion)' },
+        ],
         dynamicTitle: true,
       },
     },

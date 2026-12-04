@@ -1,5 +1,7 @@
 import { css } from 'lit';
 
+import dropdownStyles from '../sidenavigation/sidenavigation.dropdown.styles';
+
 const styles = css`
   :host {
     display: flex;
@@ -14,4 +16,4 @@ const styles = css`
   }
 `;
 
-export default [styles];
+export default [styles, dropdownStyles];

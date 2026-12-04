@@ -63,6 +63,17 @@ class Banner extends Component {
   secondaryLabel?: string;
 
   /**
+   * Controls banner visibility. When set to `false`, the banner is hidden and its content can no longer be focused,
+   * clicked or reached by assistive technology.
+   * Inside an enabled `mdc-motionprovider`, the banner collapses, slides, and fades out.
+   * A hidden banner keeps a zero-height box, so a `gap` from a flex or grid parent still applies around it.
+   * Move focus out of the banner before hiding it.
+   * @default true
+   */
+  @property({ type: Boolean, reflect: true })
+  visible: boolean = true;
+
+  /**
    * @internal
    * Renders the icon based on the provided icon name.
    *
@@ -105,19 +116,23 @@ class Banner extends Component {
 
   public override render() {
     return html`
-      <slot name="content">
-        <div part="leading">
-          <slot name="leading-icon">
-            ${this.variant !== DEFAULTS.VARIANT ? this.renderIcon(getIconNameForVariant(this.variant)) : nothing}
-          </slot>
-          <slot name="leading-text">
-            <div part="leading-text">${this.getTextLabel()}</div>
+      <div class="banner-clip" ?inert="${!this.visible}">
+        <div class="banner-content">
+          <slot name="content">
+            <div part="leading">
+              <slot name="leading-icon">
+                ${this.variant !== DEFAULTS.VARIANT ? this.renderIcon(getIconNameForVariant(this.variant)) : nothing}
+              </slot>
+              <slot name="leading-text">
+                <div part="leading-text">${this.getTextLabel()}</div>
+              </slot>
+            </div>
+            <div part="trailing">
+              <slot name="trailing-actions"></slot>
+            </div>
           </slot>
         </div>
-        <div part="trailing">
-          <slot name="trailing-actions"></slot>
-        </div>
-      </slot>
+      </div>
     `;
   }
 

@@ -47,7 +47,9 @@ const styles = [
       height: 100%;
       background-color: var(--mdc-progressbar-progress-background-color);
       border-radius: var(--mdc-progressbar-border-radius);
-      transition: width 0.3s ease-in-out;
+      --mdc-motion-transition: var(--mdc-motion-enabled) var(--mds-transition-progress-fill),
+        var(--mds-transition-background-color);
+      transition: var(--mdc-motion-reduced-transition, var(--mdc-motion-transition, width 0.3s ease-in-out));
     }
 
     :host::part(success) {

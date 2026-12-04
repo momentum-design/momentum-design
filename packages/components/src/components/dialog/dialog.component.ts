@@ -79,6 +79,9 @@ class Dialog
    */
   private depthManager = new DepthManager(this);
 
+  /** @internal */
+  private readonly internals = this.attachInternals();
+
   /**
    * The unique ID of the dialog
    */
@@ -97,6 +100,11 @@ class Dialog
    * The visibility of the dialog
    *
    * Dialog is a controlled component, visible is the only property that controls the visibility of the dialog.
+   *
+   * When it becomes false, the dialog content stops receiving focus and input and assistive technology
+   * ignores the dialog immediately. The dialog then fades out and is hidden with `visibility: hidden`.
+   * It keeps its layout box, so a hidden dialog that is larger than its containing block still adds
+   * to the scrollable overflow of that block.
    * @default false
    */
   @property({ type: Boolean, reflect: true })
@@ -314,6 +322,15 @@ class Dialog
     this.applyZIndex();
 
     DialogEventManager.onCreatedDialog(this);
+  }
+
+  protected override update(changedProperties: PropertyValues): void {
+    super.update(changedProperties);
+
+    if (changedProperties.has('visible')) {
+      // `inert` on the content wrapper does not cover the host, which is the dialog node.
+      this.internals.ariaHidden = this.visible ? null : 'true';
+    }
   }
 
   protected override async updated(changedProperties: PropertyValues) {
@@ -560,16 +577,18 @@ class Dialog
 
   public override render() {
     return html`
-      ${this.renderHeader()}
-      <mdc-button
-        part="dialog-close-btn"
-        prefix-icon="${DEFAULTS.CANCEL_ICON}"
-        variant="${BUTTON_VARIANTS.TERTIARY}"
-        size="${ICON_BUTTON_SIZES[20]}"
-        aria-label="${ifDefined(this.closeButtonAriaLabel) || ''}"
-        @click="${this.closeDialog}"
-      ></mdc-button>
-      ${this.renderBody()} ${this.renderFooter()}
+      <div class="dialog-content" ?inert="${!this.visible}">
+        ${this.renderHeader()}
+        <mdc-button
+          part="dialog-close-btn"
+          prefix-icon="${DEFAULTS.CANCEL_ICON}"
+          variant="${BUTTON_VARIANTS.TERTIARY}"
+          size="${ICON_BUTTON_SIZES[20]}"
+          aria-label="${ifDefined(this.closeButtonAriaLabel) || ''}"
+          @click="${this.closeDialog}"
+        ></mdc-button>
+        ${this.renderBody()} ${this.renderFooter()}
+      </div>
     `;
   }
 
