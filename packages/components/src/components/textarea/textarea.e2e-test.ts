@@ -373,6 +373,11 @@ test('mdc-textarea', async ({ componentsPage }) => {
       await expect(mdcTextarea).not.toBeFocused();
     });
 
+    await test.step('component should focus its textarea when focus() is called on the host', async () => {
+      await mdcTextarea.evaluate((el: HTMLElement) => el.focus());
+      await expect(textareaElement).toBeFocused();
+    });
+
     await test.step('readonly component should be focusable with tab but not editable', async () => {
       await setup({ componentsPage, value: 'Readonly', readonly: true, resizable: true, secondButtonForFocus: true });
       await componentsPage.actionability.pressTab();
