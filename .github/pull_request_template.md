@@ -10,7 +10,7 @@ https://github.com/momentum-design/momentum-design/blob/main/CONTRIBUTING.md
 - 🏗️ When making changes to components, follow these conventions: 
 https://github.com/momentum-design/momentum-design/tree/main/packages/components/conventions
 
-NOTE: Pull Requests from forked repositories will need to be "validated" by a Momentum Team member before any CI builds will run. Once your PR is "validated", it will be allowed to run subsequent builds without manual approval.
+NOTE: Pull Requests from forked repositories will need to be "validated" by a Momentum Team member before any CI builds will run. Once your PR is "validated", later pushes run without adding the label again. Pull Requests from external contributors also need a Momentum Team member to approve the workflow run, and each new push may need approval again.
 ────────────────────────────────────────-->
 
 ### Description

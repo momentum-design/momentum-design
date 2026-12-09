@@ -2,48 +2,32 @@ name: Pull Request CI
 run-name: ${{ github.actor }} is running Pull Request CI
 
 on:
-  pull_request_target:
+  # Runs in the context of the PR: PR code gets a read-only GITHUB_TOKEN and no secrets.
+  # Build and test jobs wait for the "validated" label (Validate Action job).
+  # Labeling, which needs a write token, lives in pr-labeler.yml (pull_request_target).
+  pull_request:
     branches:
       - main
     types: [opened, reopened, synchronize, labeled]
   workflow_dispatch:
 
+permissions:
+  contents: read
+  packages: read
+
 env:
   rid: ${{ github.run_id }}-${{ github.run_number }}
 
 jobs:
-  configure-labels:
-    name: Configure Labels and Core Team Review
-    permissions:
-      contents: read
-      pull-requests: write
-    runs-on: ubuntu-latest
-
-    steps:
-      - uses: actions/labeler@v6
-        with:
-          repo-token: "${{ secrets.GITHUB_TOKEN }}"
-          configuration-path: .github/labeler.yml
-          sync-labels: true
-      - name: Add Core Team Label for Core Team Members Review
-        if: >
-          github.event.requested_team != null &&
-          github.event.requested_team.slug == 'momentum-design-engineers'
-        run: |
-          curl -X POST \
-            -H "Authorization: Bearer ${{ secrets.GITHUB_TOKEN }}" \
-            -H "Accept: application/vnd.github+json" \
-            https://api.github.com/repos/${{ github.repository }}/issues/${{ github.event.pull_request.number }}/labels \
-            -d '{"labels":["Author: Core Team"]}'
-
   validate-title:
     name: Validate Pull Request Title
     runs-on: ubuntu-latest
 
     steps:
       - name: Check Pull Request Title
+        env:
+          TITLE: ${{ github.event.pull_request.title }}
         run: |
-          TITLE="${{ github.event.pull_request.title }}"
           REGEX="^(feat|docs|chore|fix|refactor|test|style|perf|revert|build|ci)(\(\w+\))?:.+$"
 
           echo "PR Title: $TITLE"
@@ -87,16 +71,14 @@ jobs:
 
     steps:
       - name: Validate Labels
+        env:
+          HEAD_REPO: ${{ github.event.pull_request.head.repo.full_name }}
+          BASE_REPO: ${{ github.event.pull_request.base.repo.full_name }}
+          HAS_VALIDATED_LABEL: ${{ contains(github.event.pull_request.labels.*.name, 'validated') || github.event.label.name == 'validated' }}
         run: |
-          HEAD_REPO=${{ github.event.pull_request.head.repo.full_name }}
-          BASE_REPO=${{ github.event.pull_request.base.repo.full_name }}
           FROM_BASE=0; [ "$HEAD_REPO" == "$BASE_REPO" ] && FROM_BASE=1
-
-          HAS_VALIDATED_LABEL=${{ contains(github.event.pull_request.labels.*.name, 'validated') || contains(github.event.workflow_run.labels.*.name, 'validated') || contains(github.event.label.name, 'validated') }}
           VALIDATED=0; [ "$HAS_VALIDATED_LABEL" == "true" ] && VALIDATED=1
 
-          echo github.event
-          
           echo from base $FROM_BASE
           echo validated $VALIDATED
 
@@ -105,7 +87,7 @@ jobs:
             echo 'Pull request is validated, continuing.'
             exit 0
           else
-            echo 'Pull request is not validated, exiting. To validate, add the "validated" label or reach out to the Core Team and re-run the workflow.'
+            echo 'Pull request is not validated, exiting. To validate, add the "validated" label or reach out to the Core Team.'
             exit 1
           fi
 
@@ -118,7 +100,6 @@ jobs:
       - uses: actions/checkout@v6
         with:
           ref: ${{ github.event.pull_request.head.sha }}
-          allow-unsafe-pr-checkout: true
       - uses: actions/setup-node@v6
         with:
           node-version-file: '.nvmrc'
@@ -160,7 +141,6 @@ jobs:
       - uses: actions/checkout@v6
         with:
           ref: ${{ github.event.pull_request.head.sha }}
-          allow-unsafe-pr-checkout: true
       - uses: actions/setup-node@v6
         with:
           node-version-file: '.nvmrc'
@@ -211,7 +191,6 @@ jobs:
       - uses: actions/checkout@v6
         with:
           ref: ${{ github.event.pull_request.head.sha }}
-          allow-unsafe-pr-checkout: true
       - uses: actions/setup-node@v6
         with:
           node-version-file: '.nvmrc'
@@ -250,7 +229,6 @@ jobs:
       - uses: actions/checkout@v6
         with:
           ref: ${{ github.event.pull_request.head.sha }}
-          allow-unsafe-pr-checkout: true
       - uses: actions/setup-node@v6
         with:
           node-version-file: '.nvmrc'
@@ -285,7 +263,6 @@ jobs:
       - uses: actions/checkout@v6
         with:
           ref: ${{ github.event.pull_request.head.sha }}
-          allow-unsafe-pr-checkout: true
       - uses: actions/setup-node@v6
         with:
           node-version-file: '.nvmrc'
@@ -326,7 +303,6 @@ jobs:
       - uses: actions/checkout@v6
         with:
           ref: ${{ github.event.pull_request.head.sha }}
-          allow-unsafe-pr-checkout: true
       - uses: actions/setup-node@v6
         with:
           node-version-file: '.nvmrc'
@@ -367,7 +343,6 @@ jobs:
       - uses: actions/checkout@v6
         with:
           ref: ${{ github.event.pull_request.head.sha }}
-          allow-unsafe-pr-checkout: true
       - uses: actions/setup-node@v6
         with:
           node-version-file: '.nvmrc'
@@ -409,7 +384,6 @@ jobs:
       - uses: actions/checkout@v6
         with:
           ref: ${{ github.event.pull_request.head.sha }}
-          allow-unsafe-pr-checkout: true
       - uses: actions/setup-node@v6
         with:
           node-version-file: '.nvmrc'
@@ -465,7 +439,6 @@ jobs:
       - uses: actions/checkout@v6
         with:
           ref: ${{ github.event.pull_request.head.sha }}
-          allow-unsafe-pr-checkout: true
       - uses: actions/setup-node@v6
         with:
           node-version-file: '.nvmrc'
@@ -537,7 +510,6 @@ jobs:
       - uses: actions/checkout@v6
         with:
           ref: ${{ github.event.pull_request.head.sha }}
-          allow-unsafe-pr-checkout: true
       - uses: actions/setup-node@v6
         with:
           node-version-file: '.nvmrc'
