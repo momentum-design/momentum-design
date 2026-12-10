@@ -130,6 +130,8 @@ gh api repos/momentum-design/momentum-design/collaborators/{username}/permission
 
 `triage`, `write`, `maintain` or `admin` means you can set the label yourself. Otherwise, open the PR without it and ask a Momentum Core Team member to add it for you.
 
+The label saves CI minutes; it is not a security boundary. The workflow runs on `pull_request`, so PR code gets a read-only token and no repository secrets, and the run uses the PR's own copy of the workflow. PRs from external contributors also wait for a maintainer to approve the run: add the label first, and check for changes under `.github/workflows/` before you approve.
+
 ## Knowledge base
 
 See [KNOWLEDGE-BASE.md](KNOWLEDGE-BASE.md) for the design-system knowledge base — tiers, folder layout, index lookup, and the contribution workflow.
