@@ -25,6 +25,9 @@ const styles = [
       height: var(--mdc-staticradio-outer-circle-size);
       border: 0.0625rem solid var(--mdc-staticradio-outer-circle-border-color);
       background-color: var(--mdc-staticradio-outer-circle-background-color);
+      --mdc-motion-transition: var(--mdc-motion-enabled) var(--mds-transition-background-color),
+        var(--mds-transition-border-color);
+      transition: var(--mdc-motion-transition, none);
       border-radius: 50%;
     }
 

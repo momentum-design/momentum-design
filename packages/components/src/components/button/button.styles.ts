@@ -35,10 +35,14 @@ const styles = css`
   /* Apply icon size for prefix and postfix icons */
   :host::part(prefix-icon) {
     --mdc-icon-size: var(--mdc-button-prefix-icon-size);
+    --mdc-motion-transition: var(--mdc-motion-enabled) var(--mds-transition-object-color);
+    transition: var(--mdc-motion-transition, none);
   }
 
   :host::part(postfix-icon) {
     --mdc-icon-size: var(--mdc-button-postfix-icon-size);
+    --mdc-motion-transition: var(--mdc-motion-enabled) var(--mds-transition-object-color);
+    transition: var(--mdc-motion-transition, none);
   }
 
   :host([active]) {

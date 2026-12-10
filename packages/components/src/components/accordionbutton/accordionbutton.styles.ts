@@ -33,6 +33,34 @@ const styles = css`
     width: 100%;
   }
 
+  /*
+   * The body stays rendered so its height can animate; display: none cannot interpolate.
+   * The collapsed body is removed from focus and the accessibility tree immediately by inert,
+   * and by visibility: hidden once the fade-out ends (also covering browsers without inert).
+   * The inner wrapper fades with the same timing as the body section.
+   */
+  .body-section {
+    display: grid;
+    width: 100%;
+    grid-template-rows: 0fr;
+    opacity: 0;
+    visibility: hidden;
+    --mdc-motion-transition: var(--mdc-motion-enabled) var(--mds-transition-collapse), var(--mds-transition-fade-out);
+    transition: var(--mdc-motion-transition, none);
+  }
+
+  :host([expanded]) .body-section {
+    grid-template-rows: 1fr;
+    opacity: 1;
+    visibility: visible;
+    --mdc-motion-transition: var(--mdc-motion-enabled) var(--mds-transition-expand), var(--mds-transition-fade-in);
+  }
+
+  .body-section-inner {
+    min-height: 0;
+    overflow: hidden;
+  }
+
   :host([variant='default'][expanded])::part(header-section) {
     border-radius: 0.5rem 0.5rem 0 0;
   }

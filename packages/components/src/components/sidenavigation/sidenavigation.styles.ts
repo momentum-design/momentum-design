@@ -18,10 +18,14 @@ const styles = css`
 
   :host([expanded]) {
     width: var(--mdc-sidenavigation-expanded-width);
+    --mdc-motion-transition: var(--mdc-motion-enabled) var(--mds-transition-inline-entrance);
+    transition: var(--mdc-motion-transition, none);
   }
 
   :host(:not([expanded])) {
     width: var(--mdc-sidenavigation-collapsed-width);
+    --mdc-motion-transition: var(--mdc-motion-enabled) var(--mds-transition-inline-exit);
+    transition: var(--mdc-motion-transition, none);
   }
 
   :host::part(side-navigation-container) {
@@ -45,6 +49,8 @@ const styles = css`
   ::slotted([slot='scrollable-menubar']) {
     --mdc-menusection-divider-margin-block: 0.5rem 0.75rem;
     --mdc-menusection-gap: 0.25rem;
+    --mdc-menusection-header-padding: 0.25rem calc(var(--mdc-sidenavigation-expanded-left-padding) + 0.5rem) 0
+      calc(var(--mdc-sidenavigation-expanded-left-padding) + 0.5rem);
   }
 
   ::slotted(mdc-navmenuitem[slot='scrollable-menubar']) {
@@ -53,8 +59,6 @@ const styles = css`
 
   :host([expanded]) ::slotted([slot='scrollable-menubar']) {
     --mdc-menusection-divider-width: var(--mdc-sidenavigation-expanded-width);
-    --mdc-menusection-header-padding: 0.25rem calc(var(--mdc-sidenavigation-expanded-left-padding) + 0.5rem) 0
-      calc(var(--mdc-sidenavigation-expanded-left-padding) + 0.5rem);
   }
 
   :host(:not([expanded])) ::slotted([slot='scrollable-menubar']) {
@@ -77,12 +81,12 @@ const styles = css`
   ::slotted([slot='fixed-menubar']) {
     --mdc-menusection-divider-margin-block: 0.5rem 0.75rem;
     --mdc-menusection-gap: 0.25rem;
+    --mdc-menusection-header-padding: 0.25rem calc(var(--mdc-sidenavigation-expanded-left-padding) + 0.5rem) 0
+      calc(var(--mdc-sidenavigation-expanded-left-padding) + 0.5rem);
   }
 
   :host([expanded]) ::slotted([slot='fixed-menubar']) {
     --mdc-menusection-divider-width: var(--mdc-sidenavigation-expanded-width);
-    --mdc-menusection-header-padding: 0.25rem calc(var(--mdc-sidenavigation-expanded-left-padding) + 0.5rem) 0
-      calc(var(--mdc-sidenavigation-expanded-left-padding) + 0.5rem);
   }
 
   :host(:not([expanded])) ::slotted([slot='fixed-menubar']) {
@@ -95,6 +99,22 @@ const styles = css`
     width: 100%;
     gap: 0.5rem;
     border-radius: 1.25rem;
+    overflow: hidden;
+  }
+
+  :host::part(footer-text) {
+    min-width: 0;
+    white-space: nowrap;
+    opacity: 0;
+    visibility: hidden;
+    --mdc-motion-transition: var(--mdc-motion-enabled) var(--mds-transition-fade-out);
+    transition: var(--mdc-motion-transition, none);
+  }
+
+  :host([expanded])::part(footer-text) {
+    opacity: 1;
+    visibility: visible;
+    --mdc-motion-transition: var(--mdc-motion-enabled) var(--mds-transition-fade-in);
   }
 
   :host([expanded]:dir(ltr))::part(brand-logo-container) {

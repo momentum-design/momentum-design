@@ -77,6 +77,23 @@ class Accessibility {
       expect(accessibilityScanResults.violations).toEqual([]);
     }
   }
+
+  /**
+   * Returns whether Chromium excludes the first light DOM element matching `selector` from the accessibility tree.
+   * Playwright's role queries ignore `inert`, so this reads the tree through the Chrome DevTools Protocol.
+   * Only works in Chromium.
+   */
+  async isIgnoredInAccessibilityTree(selector: string): Promise<boolean> {
+    const cdp = await this.page.context().newCDPSession(this.page);
+    try {
+      const { root } = await cdp.send('DOM.getDocument', { depth: -1, pierce: true });
+      const { nodeId } = await cdp.send('DOM.querySelector', { nodeId: root.nodeId, selector });
+      const { nodes } = await cdp.send('Accessibility.getPartialAXTree', { nodeId, fetchRelatives: false });
+      return nodes[0].ignored;
+    } finally {
+      await cdp.detach();
+    }
+  }
 }
 
 export default Accessibility;

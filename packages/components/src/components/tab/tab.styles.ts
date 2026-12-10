@@ -156,6 +156,23 @@ const styles = [
       border-bottom-left-radius: var(--mdc-tab-line-border-bottom-left-radius);
       border-bottom-right-radius: var(--mdc-tab-line-border-bottom-right-radius);
       --mdc-tab-color: var(--mds-color-theme-text-secondary-normal);
+      --mdc-motion-transition: var(--mdc-motion-enabled) var(--mds-transition-text-change);
+      transition: var(--mdc-motion-transition, none);
+    }
+
+    :host([variant='line']) ::part(text) {
+      --mdc-motion-transition: var(--mdc-motion-enabled) var(--mds-transition-text-change);
+      transition: var(--mdc-motion-transition, none);
+    }
+
+    :host([variant='line'])::part(indicator) {
+      --mdc-tab-indicator-color: var(--mds-color-theme-outline-input-active);
+      background-color: var(--mdc-tab-indicator-color);
+      transform: scaleX(0);
+      transform-origin: var(--mdc-tab-indicator-transform-origin, left);
+      --mdc-motion-transition: var(--mdc-motion-enabled) var(--mds-transition-tab-indicator);
+      transition: var(--mdc-motion-transition, none);
+      visibility: visible;
     }
 
     :host([variant='line']:hover) {
@@ -172,14 +189,21 @@ const styles = [
       --mdc-tab-color: var(--mds-color-theme-text-primary-disabled);
     }
 
+    :host([variant='line'][disabled])::part(indicator),
+    :host([variant='line'][soft-disabled])::part(indicator) {
+      --mdc-tab-indicator-color: var(--mds-color-theme-outline-primary-disabled);
+    }
+
     :host([variant='line'][active]) {
       --mdc-tab-background-color: var(--mds-color-theme-button-secondary-normal);
       --mdc-tab-color: var(--mds-color-theme-text-primary-normal);
     }
 
     :host([variant='line'][active])::part(indicator) {
-      --mdc-tab-background-color: var(--mds-color-theme-outline-input-active);
-      visibility: visible;
+      transform: scaleX(1);
+      transform-origin: var(--mdc-tab-indicator-transform-origin, left);
+      --mdc-motion-transition: var(--mdc-motion-enabled) var(--mds-transition-grow-shrink);
+      transition: var(--mdc-motion-transition, none);
     }
 
     :host([variant='line'][active]:hover) {
@@ -198,7 +222,7 @@ const styles = [
 
     :host([variant='line'][active][disabled])::part(indicator),
     :host([variant='line'][active][soft-disabled])::part(indicator) {
-      --mdc-tab-background-color: var(--mds-color-theme-outline-primary-disabled);
+      --mdc-tab-indicator-color: var(--mds-color-theme-outline-primary-disabled);
     }
 
     :host([variant='pill']) {
