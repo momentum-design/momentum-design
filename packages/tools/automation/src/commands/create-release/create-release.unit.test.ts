@@ -136,4 +136,61 @@ describe('Create Release', () => {
     expect(gitReleaseSpy).toHaveBeenCalledWith('package-name@0.0.2', 'package', mockNotes, 'compress complete');
     expect(results).toEqual('Released: release complete');
   });
+
+  describe('with --release-version', () => {
+    const npmVersion = '0.0.1';
+    const publishedVersion = '0.0.2';
+
+    const mockPackage = (name: string) => ({
+      package: name,
+      readDefinition: () => Promise.resolve({
+        package: name,
+        path: 'package-path',
+        name: 'package',
+        definition: {
+          version: npmVersion,
+        },
+      }),
+    });
+
+    beforeEach(() => {
+      compressSpy = jest.spyOn(Util, 'compress').mockImplementation(() => Promise.resolve('compress complete'));
+      gitReleaseSpy = jest.spyOn(Git, 'release').mockImplementation(() => Promise.resolve('release complete'));
+    });
+
+    it('should use the provided version instead of the one from NPM', async () => {
+      parseSpy.mockImplementation(() => ({ ...mockConfig, releaseVersion: publishedVersion }));
+      getPackageSpy = jest.spyOn(GetPackages, 'process')
+        .mockImplementation(() => Promise.resolve({ collection: [mockPackage('package-name')] } as any));
+
+      await CreateRelease.execute();
+
+      expect(getPackageSpy).toHaveBeenCalledWith(mockConfig);
+      expect(gitReleaseSpy).toHaveBeenCalledWith(
+        `package-name@${publishedVersion}`,
+        'package',
+        expect.stringMatching(new RegExp(`/package-name/v/${publishedVersion}$`)),
+        'compress complete',
+      );
+    });
+
+    it('should fail when more than one package would be released', async () => {
+      parseSpy.mockImplementation(() => ({
+        ...mockConfig,
+        targets: ['package-name', 'other-package-name'],
+        releaseVersion: publishedVersion,
+      }));
+      yarnListSpy.mockImplementation(() => Promise.resolve([
+        { name: 'package-name' },
+        { name: 'other-package-name' },
+      ] as any));
+      getPackageSpy = jest.spyOn(GetPackages, 'process')
+        .mockImplementation(() => Promise.resolve({
+          collection: [mockPackage('package-name'), mockPackage('other-package-name')],
+        } as any));
+
+      await expect(CreateRelease.execute()).rejects.toThrow('"--release-version" can only be used');
+      expect(gitReleaseSpy).not.toHaveBeenCalled();
+    });
+  });
 });

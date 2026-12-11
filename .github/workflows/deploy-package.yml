@@ -254,6 +254,26 @@ jobs:
       - name: ( ${{ matrix.package }} ) Deploy - NPMJS
         run: yarn workspace ${{ matrix.package }} publish:npmjs
 
+      - name: Save Published Version
+        id: published-version
+        env:
+          PACKAGE: ${{ matrix.package }}
+        run: |
+          VERSION=$(yarn workspace "$PACKAGE" exec jq -r .version package.json)
+          if [[ ! "$VERSION" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
+            echo "::error::Unexpected version '$VERSION' for $PACKAGE"
+            exit 1
+          fi
+          echo "$VERSION" > published-version.txt
+          echo "artifact-name=published-version-${PACKAGE//[@\/]/-}-${rid}" >> "$GITHUB_OUTPUT"
+
+      - name: Upload Published Version
+        uses: actions/upload-artifact@v7
+        with:
+          name: ${{ steps.published-version.outputs.artifact-name }}
+          path: published-version.txt
+          retention-days: 1
+
   dispatch-telemetry:
     name: ( ${{ matrix.package }} ) Dispatch Telemetry
     needs: [deploy-npmjs, generate-package-matrix]
@@ -337,7 +357,18 @@ jobs:
        - name: Update Main Branch
          run: git fetch origin main --unshallow
 
+       - name: Get Published Version Artifact Name
+         id: published-version
+         env:
+           PACKAGE: ${{ matrix.package }}
+         run: echo "artifact-name=published-version-${PACKAGE//[@\/]/-}-${rid}" >> "$GITHUB_OUTPUT"
+
+       - name: Download Published Version
+         uses: actions/download-artifact@v8
+         with:
+           name: ${{ steps.published-version.outputs.artifact-name }}
+
        - name: Create Release ( ${{ matrix.package }} )
-         run: yarn md-automation -- --command create-release --packages ${{ matrix.package }} --since origin/main
+         run: yarn md-automation -- --command create-release --packages ${{ matrix.package }} --since origin/main --release-version "$(< published-version.txt)"
          env:
            GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
