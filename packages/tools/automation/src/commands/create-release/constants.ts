@@ -23,6 +23,10 @@ const OPTIONS: CommandOptions = {
     describe: 'The command passed to workspaces list, to compare list',
     type: 'string',
   },
+  releaseVersion: {
+    describe: 'version that was published, used instead of looking it up on NPM; requires a single target package',
+    type: 'string',
+  },
 };
 
 const CONSTANTS = {
