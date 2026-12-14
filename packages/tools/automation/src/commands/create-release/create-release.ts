@@ -23,7 +23,7 @@ class CreateRelease extends Command {
   }
 
   public static async process(config: Config): Promise<Array<string>> {
-    const { ...getPackagesConfig } = config;
+    const { releaseVersion, ...getPackagesConfig } = config;
 
     const [, previous] = await Git.list(config['commit-index']);
     const packages = await GetPackages.process({ ...getPackagesConfig });
@@ -37,6 +37,9 @@ class CreateRelease extends Command {
       logger.warn('No packages matched, skipping release');
       return Promise.resolve(['No packages matched, skipping release\n']);
     }
+    if (releaseVersion && intersection.length > 1) {
+      throw new Error('"--release-version" can only be used when releasing a single package');
+    }
     const releases = await Promise.all(intersection.map(async (pack) => {
       const packdef = await pack.readDefinition();
       logger.info(`Building release for package: ${pack.name}`);
@@ -47,7 +50,7 @@ class CreateRelease extends Command {
       const dist = await compress(targz);
       logger.info(`Compressed archive: ${dist}`);
       const title = packdef.name;
-      const { version } = packdef.definition;
+      const version = releaseVersion || packdef.definition.version;
       const tag = `${pkg}@${version}`;
       logger.info(`Getting commit history with commit index: ${config['commit-index']}`);
       const commitLog = await Git.list(config['commit-index']);
