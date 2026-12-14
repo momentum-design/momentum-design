@@ -705,6 +705,73 @@ export const NestedMenu: StoryObj = {
   `,
 };
 
+export const ElevatedWithFixedOverlays: StoryObj = {
+  parameters: {
+    ...hideAllControls(true),
+    ...describeStory(
+      html`
+        <mdc-text>
+          Open settings, hover over Details, or open the Notification sound list. Each fixed overlay should stay next to
+          its trigger in Safari and other browsers.
+        </mdc-text>
+        <mdc-text>
+          The parent has elevation but does not scroll. This separates positioning from the Safari clipping issue in
+          scrollable panels. The dropdown has an explicit width to exclude the separate percentage-width issue.
+        </mdc-text>
+      `,
+      true,
+    ),
+  },
+  render: () => html`
+    <div id="elevated-fixed-overlays-boundary" class="mds-elevation" style="height: 28rem; padding: 2rem 8rem;">
+      <mdc-button id="elevated-fixed-overlays-trigger">Open settings</mdc-button>
+      <mdc-popover
+        triggerID="elevated-fixed-overlays-trigger"
+        placement="bottom-start"
+        boundary="#elevated-fixed-overlays-boundary"
+        style="--mdc-popover-max-width: 16rem;"
+        interactive
+        show-arrow
+        close-button
+        close-button-aria-label="Close settings"
+        hide-on-escape
+        hide-on-outside-click
+        focus-back-to-trigger
+        aria-label="Settings"
+      >
+        <div style="padding-block-start: 2rem;">
+          <mdc-button id="elevated-fixed-tooltip-trigger" style="margin-inline-start: 7rem;">Details</mdc-button>
+          <mdc-tooltip
+            triggerID="elevated-fixed-tooltip-trigger"
+            strategy="fixed"
+            placement="right"
+            boundary="#elevated-fixed-overlays-boundary"
+            color="contrast"
+            show-arrow
+            delay="0,0"
+          >
+            More details stay next to the Details button.
+          </mdc-tooltip>
+          <mdc-select
+            label="Notification sound"
+            placeholder="Select a sound"
+            strategy="fixed"
+            boundary="#elevated-fixed-overlays-boundary"
+            style="display: block; margin-block-start: 2rem; --mdc-select-listbox-width: 20rem;"
+          >
+            <mdc-selectlistbox>
+              <mdc-option value="chime" label="Chime"></mdc-option>
+              <mdc-option value="soft-tone" label="Soft tone"></mdc-option>
+              <mdc-option value="bright-tone" label="Bright tone"></mdc-option>
+              <mdc-option value="bell" label="Bell"></mdc-option>
+            </mdc-selectlistbox>
+          </mdc-select>
+        </div>
+      </mdc-popover>
+    </div>
+  `,
+};
+
 export const PopoverWithTooltipAndDialog: StoryObj = {
   args: {
     ...Example.args,
@@ -759,176 +826,6 @@ export const PopoverWithTooltipAndDialog: StoryObj = {
   `,
 };
 
-export const DismissalWithLaterOverlays: StoryObj = {
-  parameters: {
-    // Keep Reset viewport-fixed rather than contained by the Fluid theme's glass backdrop filter.
-    glassContainer: false,
-    ...hideAllControls(true),
-    ...describeStory(
-      html`
-        <p>The first two examples use separate stack groups. Use <b>Reset examples</b> between attempts.</p>
-        <ol>
-          <li>
-            <b>Popover + Dialog:</b> The Dialog opens after 200 ms, partly behind the Popover. Press Escape from the
-            Popover's trigger or button, or click its backdrop, to close the Popover. Use <b>Close Dialog</b> afterward
-            to restore scrolling.
-          </li>
-          <li>
-            <b>Popover + Tooltip:</b> The Tooltip opens after 200 ms without moving focus. The Popover's Escape and
-            backdrop dismissal still work.
-          </li>
-          <li>
-            <b>Hovered Tooltip:</b> Open the Popover, then hover the Tooltip trigger without clicking. Keep focus on the
-            Popover's trigger and press Escape: both close.
-          </li>
-        </ol>
-      `,
-      true,
-    ),
-  },
-  render: () => {
-    let openingTimer: number | undefined;
-    const cancelOpening = () => window.clearTimeout(openingTimer);
-    const openLater = (event: Event, id: string) => {
-      cancelOpening();
-      const popover = event.currentTarget as Popover;
-      const overlay = document.getElementById(id) as Popover | Dialog;
-      openingTimer = window.setTimeout(() => {
-        if (popover.isConnected && popover.visible) {
-          overlay.visible = true;
-        }
-      }, 200);
-    };
-    const closeDialog = () => {
-      const dialog = document.getElementById('later-dialog') as Dialog;
-      dialog.visible = false;
-    };
-    const resetExamples = () => {
-      cancelOpening();
-      document
-        .getElementById('later-overlay-examples')!
-        .querySelectorAll('mdc-popover, mdc-tooltip, mdc-dialog')
-        .forEach(overlay => overlay.removeAttribute('visible'));
-    };
-
-    return html`
-      <style>
-        .backgroundGradient:has(#later-overlay-examples) {
-          height: auto;
-          min-height: 100%;
-        }
-        #later-dialog::part(dialog-close-btn) {
-          display: none;
-        }
-      </style>
-      <div id="later-overlay-examples" style="display: grid; gap: 2rem;">
-        <section aria-labelledby="later-dialog-heading">
-          <mdc-text id="later-dialog-heading" tagname="h3">1. Popover + Dialog</mdc-text>
-          <div style="position: relative; min-height: 12rem;">
-            <mdc-button id="later-dialog-trigger">Open Popover</mdc-button>
-            <mdc-popover
-              id="later-dialog-options"
-              triggerID="later-dialog-trigger"
-              stack-group-name="dialog-example-popover"
-              placement="bottom-start"
-              interactive
-              backdrop
-              hide-on-escape
-              hide-on-outside-click
-              @shown=${(event: Event) => openLater(event, 'later-dialog')}
-              @hidden=${cancelOpening}
-            >
-              <mdc-button id="later-dialog-action">Popover button</mdc-button>
-            </mdc-popover>
-            <mdc-dialog
-              id="later-dialog"
-              stack-group-name="dialog-example-dialog"
-              hide-backdrop
-              .focusTrap=${false}
-              z-index="1"
-              header-text="Dialog"
-              close-button-aria-label="Close Dialog"
-              style="inset: auto; inset-block-start: 2rem; inset-inline-start: 2rem; transform: none; --mdc-dialog-width: 18rem;"
-              @close=${closeDialog}
-            >
-              <div slot="dialog-body">Dialog content.</div>
-              <mdc-button id="later-dialog-close" slot="footer-button-primary" @click=${closeDialog}>
-                Close Dialog
-              </mdc-button>
-            </mdc-dialog>
-          </div>
-        </section>
-
-        <section aria-labelledby="later-tooltip-heading">
-          <mdc-text id="later-tooltip-heading" tagname="h3">2. Popover + Tooltip</mdc-text>
-          <div style="display: flex; flex-wrap: wrap; align-items: flex-start; gap: 2rem; min-height: 12rem;">
-            <mdc-button id="later-tooltip-options-trigger">Open Popover</mdc-button>
-            <mdc-popover
-              id="later-tooltip-options"
-              triggerID="later-tooltip-options-trigger"
-              stack-group-name="tooltip-example-popover"
-              placement="bottom-start"
-              interactive
-              backdrop
-              hide-on-escape
-              hide-on-outside-click
-              @shown=${(event: Event) => openLater(event, 'later-tooltip')}
-              @hidden=${cancelOpening}
-            >
-              <mdc-button id="later-tooltip-action">Popover button</mdc-button>
-            </mdc-popover>
-            <mdc-button id="later-tooltip-trigger">Tooltip trigger</mdc-button>
-            <mdc-tooltip
-              id="later-tooltip"
-              triggerID="later-tooltip-trigger"
-              stack-group-name="tooltip-example-tooltip"
-              placement="bottom"
-            >
-              Tooltip content.
-            </mdc-tooltip>
-          </div>
-        </section>
-
-        <section aria-labelledby="later-hover-heading">
-          <mdc-text id="later-hover-heading" tagname="h3">3. Hovered Tooltip</mdc-text>
-          <div style="min-height: 12rem;">
-            <mdc-button id="later-hover-options-trigger">Open Popover</mdc-button>
-            <mdc-popover
-              id="later-hover-options"
-              triggerID="later-hover-options-trigger"
-              stack-group-name="hover-focus-example"
-              placement="bottom-start"
-              interactive
-              backdrop
-              hide-on-escape
-              hide-on-outside-click
-            >
-              <mdc-button id="later-hover-trigger">Tooltip trigger</mdc-button>
-              <mdc-button id="later-hover-action">Popover button</mdc-button>
-              <mdc-tooltip
-                id="later-hover-tooltip"
-                triggerID="later-hover-trigger"
-                stack-group-name="hover-focus-example"
-                placement="top"
-                delay="200,0"
-              >
-                Tooltip content.
-              </mdc-tooltip>
-            </mdc-popover>
-          </div>
-        </section>
-
-        <mdc-button
-          style="position: fixed; inset-block-end: 1rem; inset-inline-end: 1rem; z-index: 2147483647;"
-          @click=${resetExamples}
-        >
-          Reset examples
-        </mdc-button>
-      </div>
-    `;
-  },
-};
-
 export const PopoverScrollOverflow: StoryObj = {
   args: {
     ...Example.args,
@@ -981,6 +878,74 @@ export const PopoverScrollOverflow: StoryObj = {
       <mdc-listitem label="Item 11"></mdc-listitem>
       <mdc-listitem label="Item 12"></mdc-listitem>
     </mdc-list>
+  `,
+};
+
+export const ScrollableWithFixedOverlays: StoryObj = {
+  parameters: {
+    ...hideAllControls(true),
+    ...describeStory(
+      html`
+        <mdc-text>
+          A scrollable, unelevated settings panel with a fixed tooltip and a dropdown wider than the panel. Both
+          overlays can extend beyond the panel without being clipped.
+        </mdc-text>
+        <mdc-text>
+          Open settings, hover over Details, or select a notification sound. Scroll the panel and repeat.
+        </mdc-text>
+      `,
+      true,
+    ),
+  },
+  render: () => html`
+    <div id="scrollable-fixed-overlays-boundary" style="height: 28rem; padding: 2rem 8rem;">
+      <mdc-button id="scrollable-fixed-overlays-trigger">Open settings</mdc-button>
+      <mdc-popover
+        triggerID="scrollable-fixed-overlays-trigger"
+        placement="bottom-start"
+        boundary="#scrollable-fixed-overlays-boundary"
+        style="--mdc-popover-max-width: 16rem; --mdc-popover-elevation-3: none;"
+        interactive
+        size
+        show-arrow
+        close-button
+        close-button-aria-label="Close settings"
+        hide-on-escape
+        hide-on-outside-click
+        focus-back-to-trigger
+        aria-label="Settings"
+      >
+        <div style="padding-block-start: 2rem;">
+          <mdc-button id="scrollable-fixed-tooltip-trigger" style="margin-inline-start: 7rem;">Details</mdc-button>
+          <mdc-tooltip
+            triggerID="scrollable-fixed-tooltip-trigger"
+            strategy="fixed"
+            placement="right"
+            boundary="#scrollable-fixed-overlays-boundary"
+            color="contrast"
+            show-arrow
+            delay="0,0"
+          >
+            Notification sounds help you notice new messages while you work.
+          </mdc-tooltip>
+          <mdc-select
+            label="Notification sound"
+            placeholder="Select a sound"
+            strategy="fixed"
+            boundary="#scrollable-fixed-overlays-boundary"
+            style="display: block; margin-block-start: 2rem; --mdc-select-listbox-width: 20rem;"
+          >
+            <mdc-selectlistbox>
+              <mdc-option value="chime" label="Chime"></mdc-option>
+              <mdc-option value="soft-tone" label="Soft tone"></mdc-option>
+              <mdc-option value="bright-tone" label="Bright tone"></mdc-option>
+              <mdc-option value="bell" label="Bell"></mdc-option>
+            </mdc-selectlistbox>
+          </mdc-select>
+          <mdc-button style="display: block; margin-block-start: 28rem;">End of settings</mdc-button>
+        </div>
+      </mdc-popover>
+    </div>
   `,
 };
 
