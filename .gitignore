@@ -117,6 +117,7 @@ dist
 # Playwright Test Results & Report
 test-results/
 playwright-report/
+blob-report/
 tests-out/
 
 ### SPECIAL CASES ###
@@ -125,6 +126,7 @@ packages/tools/figma-plugins/assets-export/dist
 
 packages/components/config/storybook/public
 packages/components/storybook-static
+packages/documentation/.astro
 packages/components/src/react
 
 packages/assets/utils/src/staticSite/public

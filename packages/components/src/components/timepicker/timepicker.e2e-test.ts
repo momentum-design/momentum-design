@@ -2,6 +2,8 @@
 /* eslint-disable no-restricted-syntax */
 import { ComponentsPage, test, expect } from '../../../config/playwright/setup';
 
+import type TimePicker from './timepicker.component';
+
 type SetupOptions = {
   componentsPage: ComponentsPage;
   id?: string;
@@ -18,6 +20,7 @@ type SetupOptions = {
   max?: string;
   width?: string;
   prefixIcon?: string;
+  strategy?: string;
 };
 
 const setup = async (args: SetupOptions) => {
@@ -38,6 +41,7 @@ const setup = async (args: SetupOptions) => {
         ${restArgs.min ? `min="${restArgs.min}"` : ''}
         ${restArgs.max ? `max="${restArgs.max}"` : ''}
         ${restArgs.prefixIcon ? `prefix-icon="${restArgs.prefixIcon}"` : ''}
+        ${restArgs.strategy ? `strategy="${restArgs.strategy}"` : ''}
         ${restArgs.width ? `style="--mdc-timepicker-width: ${restArgs.width};"` : ''}
         locale-hours-label="hours"
         locale-minutes-label="minutes"
@@ -747,6 +751,51 @@ test.describe('mdc-timepicker', () => {
 
       await test.step('error state', async () => {
         await componentsPage.visualRegression.takeScreenshot('mdc-timepicker-error');
+      });
+    });
+
+    [
+      { name: 'mdc-timepicker-fixed-strategy', title: 'should match the trigger width', width: '16rem' },
+      {
+        name: 'mdc-timepicker-fixed-strategy-min-width',
+        title: 'should not be narrower than its options',
+        optionSuffix: ' (30 min)',
+      },
+      {
+        name: 'mdc-timepicker-fixed-strategy-listbox-width-override',
+        title: 'should respect listbox width override',
+        width: '16rem',
+        listboxWidth: '20rem',
+      },
+    ].forEach(({ name, title, width, listboxWidth, optionSuffix }) => {
+      test(`${title} with fixed strategy`, async ({ componentsPage }) => {
+        const timepicker = await setup({
+          componentsPage,
+          label: 'Start time',
+          value: '08:30',
+          width,
+          strategy: 'fixed',
+        });
+        if (listboxWidth) {
+          await timepicker.evaluate((element: HTMLElement, value) => {
+            element.style.setProperty('--mdc-timepicker-listbox-width', value);
+          }, listboxWidth);
+        }
+        if (optionSuffix) {
+          await timepicker.evaluate(async (element: TimePicker, suffix) => {
+            Object.assign(element, { optionLabelFormatter: (label: string) => `${label}${suffix}` });
+            await element.updateComplete;
+          }, optionSuffix);
+        }
+        const dropdown = timepicker.locator('mdc-popover');
+
+        await timepicker.locator('mdc-button[part="icon-container"]').click();
+        await expect(timepicker.locator('[part="listbox"]')).toBeVisible();
+        await componentsPage.waitForStablePosition(dropdown);
+
+        await componentsPage.visualRegression.takeScreenshot(name, {
+          assertionAfterSwitchingDirection: () => componentsPage.waitForStablePosition(dropdown),
+        });
       });
     });
   });

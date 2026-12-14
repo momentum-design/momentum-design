@@ -49,8 +49,9 @@ More specific information is provided in each sub-package.
     upstream git@github.com:momentum-design/momentum-design.git (push)
     ```
 
-6. Run `yarn` in the root of the repo
-7. Run `yarn build` in the root of the repo
+6. Install and select the Node.js version pinned in [.nvmrc](.nvmrc). With [nvm](https://github.com/nvm-sh/nvm), run `nvm install && nvm use` from the repository root. Node.js 24.18.0 or newer is required; CI uses the exact pinned version.
+7. Run `yarn` in the root of the repo
+8. Run `yarn build` in the root of the repo
 
 ## Executing scripts in the packages
 
@@ -128,6 +129,8 @@ gh api repos/momentum-design/momentum-design/collaborators/{username}/permission
 ```
 
 `triage`, `write`, `maintain` or `admin` means you can set the label yourself. Otherwise, open the PR without it and ask a Momentum Core Team member to add it for you.
+
+The label saves CI minutes; it is not a security boundary. The workflow runs on `pull_request`, so PR code gets a read-only token and no repository secrets, and the run uses the PR's own copy of the workflow. PRs from external contributors also wait for a maintainer to approve the run: add the label first, and check for changes under `.github/workflows/` before you approve.
 
 ## Knowledge base
 
