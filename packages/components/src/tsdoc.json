@@ -28,7 +28,7 @@
     },
     {
       "tagName": "@dependency",
-      "syntaxKind": "modifier",
+      "syntaxKind": "block",
       "allowMultiple": true
     },
     {
@@ -39,6 +39,31 @@
     {
       "tagName": "@cssstate",
       "syntaxKind": "modifier",
+      "allowMultiple": true
+    },
+    {
+      "tagName": "@value",
+      "syntaxKind": "block",
+      "allowMultiple": true
+    },
+    {
+      "tagName": "@requires",
+      "syntaxKind": "block",
+      "allowMultiple": true
+    },
+    {
+      "tagName": "@conflicts",
+      "syntaxKind": "block",
+      "allowMultiple": true
+    },
+    {
+      "tagName": "@related",
+      "syntaxKind": "block",
+      "allowMultiple": true
+    },
+    {
+      "tagName": "@a11y",
+      "syntaxKind": "block",
       "allowMultiple": true
     }
   ]

@@ -23,6 +23,7 @@ type SetupOptions = {
   helpTextType?: string;
   validationMessage?: string;
   name?: string;
+  strategy?: string;
 };
 
 const label = 'Select an option';
@@ -52,6 +53,7 @@ const setup = async (args: SetupOptions, isForm = false) => {
         ${restArgs.helpTextType ? `help-text-type="${restArgs.helpTextType}"` : ''}
         ${restArgs.validationMessage ? `validation-message="${restArgs.validationMessage}"` : ''}
         ${restArgs.name ? `name="${restArgs.name}"` : ''}
+        ${restArgs.strategy ? `strategy="${restArgs.strategy}"` : ''}
       >
         ${restArgs.children}
       </mdc-select>
@@ -537,6 +539,35 @@ test('mdc-select', async ({ componentsPage }) => {
 
       // take screenshot to verify the overridden dimensions
       await componentsPage.visualRegression.takeScreenshot('mdc-select-truncate-overflowing-text');
+    });
+
+    await test.step('should match the trigger width with fixed strategy', async () => {
+      const select = await setup({ componentsPage, strategy: 'fixed', children: defaultChildren() });
+      const dropdown = select.locator('mdc-popover');
+
+      await select.click();
+      await select.locator('mdc-selectlistbox').waitFor({ state: 'visible' });
+      await expect(select.locator('mdc-icon svg[data-name="arrow-up-bold"]')).toBeVisible();
+      await componentsPage.waitForStablePosition(dropdown);
+
+      await componentsPage.visualRegression.takeScreenshot('mdc-select-fixed-strategy', {
+        assertionAfterSwitchingDirection: () => componentsPage.waitForStablePosition(dropdown),
+      });
+    });
+
+    await test.step('should respect listbox width override with fixed strategy', async () => {
+      const select = await setup({ componentsPage, strategy: 'fixed', children: defaultChildren() });
+      const dropdown = select.locator('mdc-popover');
+      await select.evaluate((element: Select) => element.style.setProperty('--mdc-select-listbox-width', '400px'));
+
+      await select.click();
+      await select.locator('mdc-selectlistbox').waitFor({ state: 'visible' });
+      await expect(select.locator('mdc-icon svg[data-name="arrow-up-bold"]')).toBeVisible();
+      await componentsPage.waitForStablePosition(dropdown);
+
+      await componentsPage.visualRegression.takeScreenshot('mdc-select-fixed-strategy-listbox-width-override', {
+        assertionAfterSwitchingDirection: () => componentsPage.waitForStablePosition(dropdown),
+      });
     });
 
     await test.step('should have placeholder attribute when no option is selected', async () => {
