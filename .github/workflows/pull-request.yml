@@ -54,7 +54,7 @@ jobs:
           DESCRIPTION="$(echo $PR_BODY | xargs -0)"
 
           echo "PR Description: $DESCRIPTION"
-          
+
           if [[ -z $DESCRIPTION ]];
           then
             echo '❌ Description matters and should not be empty. Provide detail with what was changed, why it was changed and how it will impact our consumers.'
@@ -105,7 +105,7 @@ jobs:
           node-version-file: '.nvmrc'
           registry-url: 'https://registry.npmjs.org'
           cache: 'yarn'
-          
+
       - name: Validate Dependencies
         id: validate-dependencies
         uses: actions/cache@v5
@@ -146,7 +146,7 @@ jobs:
           node-version-file: '.nvmrc'
           registry-url: 'https://registry.npmjs.org'
           cache: 'yarn'
-          
+
       - name: Uncache Dependencies
         uses: actions/cache@v5
         with:
@@ -157,7 +157,7 @@ jobs:
 
       - name: Synchronize Packages
         run: yarn
-         
+
       - name: Update Main Branch
         run: |
           git fetch origin main --unshallow
@@ -196,7 +196,7 @@ jobs:
           node-version-file: '.nvmrc'
           registry-url: 'https://registry.npmjs.org'
           cache: 'yarn'
-          
+
       - name: Uncache Dependencies
         uses: actions/cache@v5
         with:
@@ -224,7 +224,7 @@ jobs:
     name: Analyze Root
     needs: initialize
     runs-on: ubuntu-latest
-    
+
     steps:
       - uses: actions/checkout@v6
         with:
@@ -234,7 +234,7 @@ jobs:
           node-version-file: '.nvmrc'
           registry-url: 'https://registry.npmjs.org'
           cache: 'yarn'
-          
+
       - name: Uncache Dependencies
         uses: actions/cache@v5
         with:
@@ -258,7 +258,7 @@ jobs:
       matrix:
         os: [ubuntu-latest]
         package: ${{ fromJson(needs.generate-package-matrix.outputs.packages) }}
-    
+
     steps:
       - uses: actions/checkout@v6
         with:
@@ -268,7 +268,7 @@ jobs:
           node-version-file: '.nvmrc'
           registry-url: 'https://registry.npmjs.org'
           cache: 'yarn'
-          
+
       - name: Uncache Dependencies
         uses: actions/cache@v5
         with:
@@ -298,7 +298,7 @@ jobs:
       matrix:
         os: [ubuntu-latest]
         package: ${{ fromJson(needs.generate-package-matrix.outputs.packages) }}
-    
+
     steps:
       - uses: actions/checkout@v6
         with:
@@ -308,7 +308,7 @@ jobs:
           node-version-file: '.nvmrc'
           registry-url: 'https://registry.npmjs.org'
           cache: 'yarn'
-          
+
       - name: Uncache Dependencies
         uses: actions/cache@v5
         with:
@@ -316,7 +316,7 @@ jobs:
             node_modules
             packages/**/node_modules
           key: node-modules-${{ hashFiles('**/yarn.lock') }}
-      
+
       - name: Download Dist
         uses: actions/download-artifact@v8
         with:
@@ -338,7 +338,7 @@ jobs:
       matrix:
         os: [ubuntu-latest]
         package: ${{ fromJson(needs.generate-package-matrix.outputs.packages) }}
-    
+
     steps:
       - uses: actions/checkout@v6
         with:
@@ -348,7 +348,7 @@ jobs:
           node-version-file: '.nvmrc'
           registry-url: 'https://registry.npmjs.org'
           cache: 'yarn'
-          
+
       - name: Uncache Dependencies
         uses: actions/cache@v5
         with:
@@ -379,7 +379,7 @@ jobs:
       matrix:
         os: [ubuntu-latest]
         package: ${{ fromJson(needs.generate-package-matrix.outputs.postbuild-packages) }}
-    
+
     steps:
       - uses: actions/checkout@v6
         with:
@@ -389,7 +389,7 @@ jobs:
           node-version-file: '.nvmrc'
           registry-url: 'https://registry.npmjs.org'
           cache: 'yarn'
-          
+
       - name: Uncache Dependencies
         uses: actions/cache@v5
         with:
@@ -413,7 +413,7 @@ jobs:
         run: yarn
 
       - name: Test - Postbuild
-        run: yarn workspace ${{ matrix.package }} test:postbuild  
+        run: yarn workspace ${{ matrix.package }} test:postbuild
 
   # The components e2e suite (4 browsers x 395 tests) takes ~34 min on a single runner, so it is
   # split into one job per browser project and shard. The shard count is part of each `shard`
@@ -534,16 +534,9 @@ jobs:
           path: packages/components/all-blob-reports
           merge-multiple: true
 
-      - name: Extract Playwright Blob Reports
-        run: |
-          cd packages/components/all-blob-reports
-          for f in *.zip; do
-            if [ -f "$f" ]; then
-              unzip -o "$f" -d .
-              rm "$f"
-            fi
-          done
-
+      # Each shard's blob reporter writes `report-<project>-<shard index>.zip`. `merge-reports`
+      # reads these ZIPs directly, so they must not be extracted. Keep the lists in sync with
+      # the `test-e2e-components` matrix.
       - name: Verify all E2E shard blob reports are present
         run: |
           missing=()
