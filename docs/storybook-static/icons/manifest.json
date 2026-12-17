@@ -684,6 +684,8 @@
   "color-accessories-light": "./svg/color-accessories-light.svg",
   "color-accessories-regular": "./svg/color-accessories-regular.svg",
   "color-bold": "./svg/color-bold.svg",
+  "color-encryption-adaptive-filled": "./svg/color-encryption-adaptive-filled.svg",
+  "color-encryption-adaptive-secure-filled": "./svg/color-encryption-adaptive-secure-filled.svg",
   "color-filled": "./svg/color-filled.svg",
   "color-light": "./svg/color-light.svg",
   "color-meeting-summary-bold": "./svg/color-meeting-summary-bold.svg",
