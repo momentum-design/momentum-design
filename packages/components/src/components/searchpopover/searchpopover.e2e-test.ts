@@ -218,6 +218,38 @@ test('mdc-searchpopover', async ({ componentsPage }) => {
   });
 
   await test.step('focus', async () => {
+    await test.step('focus should return to the nested popover trigger before the search input', async () => {
+      const searchpopover = await setup({
+        componentsPage,
+        label: 'Fruits',
+        displayPopover: true,
+        children: `
+          <mdc-button id="search-results-actions-trigger">More actions</mdc-button>
+          <mdc-menupopover triggerID="search-results-actions-trigger">
+            <mdc-menuitem label="Add to favorites"></mdc-menuitem>
+            <mdc-menuitem label="Copy link"></mdc-menuitem>
+          </mdc-menupopover>
+        `,
+      });
+      const searchPopover = searchpopover.locator('mdc-popover');
+      const menuPopover = searchpopover.locator('mdc-menupopover');
+      const menuTrigger = searchpopover.locator('#search-results-actions-trigger');
+      const input = searchpopover.locator('input');
+
+      await menuTrigger.click();
+      await expect(menuPopover).toBeVisible();
+      await expect(menuPopover.locator('mdc-menuitem').first()).toBeFocused();
+
+      await componentsPage.page.keyboard.press('Escape');
+      await expect(menuPopover).not.toBeVisible();
+      await expect(searchPopover).toBeVisible();
+      await expect(menuTrigger).toBeFocused();
+
+      await componentsPage.page.keyboard.press('Escape');
+      await expect(searchPopover).not.toBeVisible();
+      await expect(input).toBeFocused();
+    });
+
     await test.step('focus should move to input when popover is closed and focus is within popover', async () => {
       const searchpopover = await setup({
         componentsPage,

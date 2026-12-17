@@ -124,7 +124,11 @@ class Searchpopover extends Searchfield {
    * Only moves focus to the input if focus is currently within the searchpopover component.
    * If focus is outside the component, it is left unchanged.
    */
-  private handlePopoverHidden() {
+  private handlePopoverHidden(event: Event) {
+    if (event.composedPath()[0] !== event.currentTarget) {
+      return;
+    }
+
     if (this === document.activeElement || this.contains(document.activeElement)) {
       this.inputElement?.focus();
     }

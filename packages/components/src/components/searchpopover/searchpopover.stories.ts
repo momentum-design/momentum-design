@@ -2,6 +2,7 @@ import type { Meta, StoryObj, Args } from '@storybook/web-components';
 import { ifDefined } from 'lit/directives/if-defined.js';
 import '.';
 import { html } from 'lit';
+import type { TemplateResult } from 'lit';
 import { action } from 'storybook/actions';
 
 import { classArgType, styleArgType } from '../../../config/storybook/commonArgTypes';
@@ -12,6 +13,9 @@ import '../list';
 import '../listitem';
 import '../text';
 import '../banner';
+import '../button';
+import '../menuitem';
+import '../menupopover';
 import { AUTO_CAPITALIZE, AUTO_COMPLETE } from '../input/input.constants';
 
 const allItems = [
@@ -27,7 +31,7 @@ const allItems = [
   'Kiwi',
 ];
 
-const render = (args: Args) => {
+const renderSearchPopover = (args: Args, extraContent?: TemplateResult) => {
   const filteredItems = new Set(allItems.filter(item => item.toLowerCase().includes(args.value.toLowerCase())));
 
   return html` <mdc-searchpopover
@@ -61,13 +65,14 @@ const render = (args: Args) => {
     popover-aria-label="${ifDefined(args['popover-aria-label'])}"
   >
     <mdc-list> ${Array.from(filteredItems).map(item => html`<mdc-listitem label="${item}"></mdc-listitem>`)} </mdc-list>
+    ${extraContent}
   </mdc-searchpopover>`;
 };
 const meta: Meta = {
   title: 'Widgets/searchpopover',
   tags: ['autodocs'],
   component: 'mdc-searchpopover',
-  render,
+  render: args => renderSearchPopover(args),
   argTypes: {
     'display-popover': {
       control: 'boolean',
@@ -252,4 +257,27 @@ export const WithFilters: StoryObj = {
       },
     },
   },
+};
+
+export const WithNestedMenuPopover: StoryObj = {
+  args: {
+    ...Example.args,
+    placeholder: 'Search fruits',
+  },
+  render: args =>
+    renderSearchPopover(
+      args,
+      html`
+        <mdc-button id="search-results-actions-trigger" variant="secondary">More actions</mdc-button>
+        <mdc-menupopover
+          triggerID="search-results-actions-trigger"
+          aria-label="Search result actions"
+          @action="${action('onMenuAction')}"
+          strategy="fixed"
+        >
+          <mdc-menuitem label="Add to favorites"></mdc-menuitem>
+          <mdc-menuitem label="Copy link"></mdc-menuitem>
+        </mdc-menupopover>
+      `,
+    ),
 };
