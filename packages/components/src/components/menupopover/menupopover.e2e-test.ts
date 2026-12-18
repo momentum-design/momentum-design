@@ -1,6 +1,8 @@
 import { ComponentsPage, test, expect } from '../../../config/playwright/setup';
 import { KEYS } from '../../utils/keys';
 
+import type MenuPopover from './menupopover.component';
+
 type SetupOptions = {
   componentsPage: ComponentsPage;
   html: string;
@@ -990,4 +992,152 @@ test('mdc-menupopover', async ({ componentsPage }) => {
       });
     });
   });
+});
+
+test.describe('mdc-menupopover arrows', () => {
+  const setupArrowMenu = async (
+    componentsPage: ComponentsPage,
+    options: { showArrow?: boolean; appendTo: boolean; size: boolean; top?: number },
+  ) => {
+    const { triggerElement } = await setup({
+      componentsPage,
+      html: `
+        <div id="menupopover-test-wrapper">
+          <mdc-button id="trigger-btn" style="position: fixed; top: ${options.top ?? 120}px; left: 240px; width: 80px;">
+            Options
+          </mdc-button>
+          <div id="arrow-menu-source"></div>
+          <div id="arrow-menu-target"></div>
+        </div>`,
+    });
+
+    await componentsPage.page.locator('#arrow-menu-source').evaluate((source, config) => {
+      const menu = document.createElement('mdc-menupopover') as MenuPopover;
+      menu.id = 'arrow-menu';
+      menu.triggerID = 'trigger-btn';
+      menu.placement = 'bottom-start';
+      menu.size = config.size;
+      if (config.showArrow !== undefined) menu.showArrow = config.showArrow;
+      if (config.appendTo) menu.appendTo = 'arrow-menu-target';
+      menu.innerHTML =
+        '<mdc-menuitem label="Profile"></mdc-menuitem><mdc-menuitem label="Notifications"></mdc-menuitem>';
+      source.appendChild(menu);
+    }, options);
+
+    const menu = componentsPage.page.locator('#arrow-menu');
+    return { menu, triggerElement, arrow: menu.locator('[part="popover-arrow"]') };
+  };
+
+  const expectPositionedArrow = async (
+    { menu, triggerElement, arrow }: Awaited<ReturnType<typeof setupArrowMenu>>,
+    side: 'top' | 'bottom',
+  ) => {
+    await expect(menu).toBeVisible();
+    await expect(arrow).toBeVisible();
+    await expect(async () => {
+      const triggerBox = (await triggerElement.boundingBox())!;
+      const menuBox = (await menu.boundingBox())!;
+      const arrowBox = (await arrow.boundingBox())!;
+      const arrowCenterX = arrowBox.x + arrowBox.width / 2;
+      const arrowCenterY = arrowBox.y + arrowBox.height / 2;
+      expect(Math.abs(arrowCenterX - (triggerBox.x + triggerBox.width / 2))).toBeLessThan(1);
+      const menuEdge = side === 'bottom' ? menuBox.y : menuBox.y + menuBox.height;
+      expect(Math.abs(arrowCenterY - menuEdge)).toBeLessThan(1);
+      if (side === 'bottom') {
+        expect(arrowBox.y).toBeGreaterThan(triggerBox.y + triggerBox.height);
+      } else {
+        expect(arrowBox.y + arrowBox.height).toBeLessThan(triggerBox.y);
+      }
+    }).toPass();
+  };
+
+  for (const size of [false, true]) {
+    for (const showArrow of [undefined, false]) {
+      test(`should keep ${showArrow === undefined ? 'default' : 'explicit false'} arrows hidden after appendTo and reconnect with size=${size}`, async ({
+        componentsPage,
+      }) => {
+        const { menu, triggerElement, arrow } = await setupArrowMenu(componentsPage, {
+          showArrow,
+          appendTo: true,
+          size,
+        });
+        await expect(componentsPage.page.locator('#arrow-menu-target > #arrow-menu')).toHaveCount(1);
+        await triggerElement.click();
+        await expect(menu).toBeVisible();
+        await expect(menu).toHaveJSProperty('showArrow', false);
+        await expect(arrow).toHaveCount(0);
+        await componentsPage.page.keyboard.press(KEYS.ESCAPE);
+        await expect(menu).not.toBeVisible();
+
+        await menu.evaluate(element => {
+          element.remove();
+          document.getElementById('arrow-menu-source')!.appendChild(element);
+        });
+        await triggerElement.click();
+        await expect(menu).toBeVisible();
+        await expect(menu).toHaveJSProperty('showArrow', false);
+        await expect(arrow).toHaveCount(0);
+      });
+    }
+
+    for (const appendTo of [false, true]) {
+      for (const flipped of [false, true]) {
+        test(`should position configured arrows on first open, reopen and reconnect with appendTo=${appendTo}, size=${size}, flipped=${flipped}`, async ({
+          componentsPage,
+        }) => {
+          const elements = await setupArrowMenu(componentsPage, {
+            showArrow: true,
+            appendTo,
+            size,
+            top: flipped ? 350 : 120,
+          });
+          const { menu, triggerElement } = elements;
+          const side = flipped ? 'top' : 'bottom';
+          if (appendTo) {
+            await expect(componentsPage.page.locator('#arrow-menu-target > #arrow-menu')).toHaveCount(1);
+          }
+          await triggerElement.click();
+          await expectPositionedArrow(elements, side);
+          await expect(menu).toHaveJSProperty('showArrow', true);
+          await expect(menu.locator('mdc-menuitem').first()).toBeFocused();
+          await componentsPage.page.keyboard.press(KEYS.ESCAPE);
+          await expect(menu).not.toBeVisible();
+          await expect(triggerElement).toBeFocused();
+
+          await triggerElement.click();
+          await expectPositionedArrow(elements, side);
+          await componentsPage.page.mouse.click(20, 20);
+          await expect(menu).not.toBeVisible();
+          await expect(triggerElement).toBeFocused();
+
+          await menu.evaluate(element => {
+            element.remove();
+            document.getElementById('arrow-menu-target')!.appendChild(element);
+          });
+          await expect(menu).toHaveJSProperty('showArrow', true);
+          await triggerElement.click();
+          await expectPositionedArrow(elements, side);
+          await expect(menu.locator('mdc-menuitem').first()).toBeFocused();
+          await componentsPage.page.keyboard.press(KEYS.ARROW_DOWN);
+          await expect(menu.locator('mdc-menuitem').last()).toBeFocused();
+        });
+      }
+    }
+
+    test(`should position the arrow when configured with appendTo before first opening with size=${size}`, async ({
+      componentsPage,
+    }) => {
+      const elements = await setupArrowMenu(componentsPage, { appendTo: false, size });
+      await expect(elements.menu).not.toBeVisible();
+      await elements.menu.evaluate((element: MenuPopover) => {
+        const menu = element;
+        menu.showArrow = true;
+        menu.appendTo = 'arrow-menu-target';
+      });
+      await expect(componentsPage.page.locator('#arrow-menu-target > #arrow-menu')).toHaveCount(1);
+      await elements.triggerElement.click();
+      await expectPositionedArrow(elements, 'bottom');
+      await expect(elements.menu).toHaveJSProperty('showArrow', true);
+    });
+  }
 });
