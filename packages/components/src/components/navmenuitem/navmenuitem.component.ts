@@ -523,18 +523,15 @@ class NavMenuItem extends MenuItem {
           : nothing}
         ${!this.showLabel ? this.renderBadge(this.showLabel) : nothing}
       </div>
-      ${this.showLabel
-        ? html`
-            <mdc-text
-              type=${this.active ? TYPE.BODY_MIDSIZE_BOLD : TYPE.BODY_MIDSIZE_MEDIUM}
-              tagname=${VALID_TEXT_TAGS.SPAN}
-              part="text-container"
-            >
-              ${this.label}
-            </mdc-text>
-            ${this.renderBadge(this.showLabel)}
-          `
-        : nothing}
+      <mdc-text
+        type=${this.active ? TYPE.BODY_MIDSIZE_BOLD : TYPE.BODY_MIDSIZE_MEDIUM}
+        tagname=${VALID_TEXT_TAGS.SPAN}
+        part="text-container"
+        aria-hidden=${this.showLabel ? nothing : 'true'}
+      >
+        ${this.label}
+      </mdc-text>
+      ${this.showLabel ? this.renderBadge(this.showLabel) : nothing}
       ${isDropdownMode && isDropDownParent
         ? html` <mdc-icon
             name=${ICON_NAME.DOWN_ARROW}

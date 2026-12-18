@@ -21,6 +21,46 @@
       "easing": "{motion.easing.standard}",
       "delay": "{motion.delay.none}"
     },
+    "borderEntrance": {
+      "description": "Border color entrance on focus or activation",
+      "type": "transition",
+      "properties": [
+        "border-color"
+      ],
+      "duration": "{motion.duration.fast}",
+      "easing": "{motion.easing.entrance}",
+      "delay": "{motion.delay.none}"
+    },
+    "borderExit": {
+      "description": "Border color exit on blur or deactivation",
+      "type": "transition",
+      "properties": [
+        "border-color"
+      ],
+      "duration": "{motion.duration.fast}",
+      "easing": "{motion.easing.exit}",
+      "delay": "{motion.delay.none}"
+    },
+    "boxShadowEntrance": {
+      "description": "Box shadow entrance — e.g. focus ring appearing on focus",
+      "type": "transition",
+      "properties": [
+        "box-shadow"
+      ],
+      "duration": "{motion.duration.fast}",
+      "easing": "{motion.easing.entrance}",
+      "delay": "{motion.delay.none}"
+    },
+    "boxShadowExit": {
+      "description": "Box shadow exit — e.g. focus ring disappearing on blur",
+      "type": "transition",
+      "properties": [
+        "box-shadow"
+      ],
+      "duration": "{motion.duration.fast}",
+      "easing": "{motion.easing.exit}",
+      "delay": "{motion.delay.none}"
+    },
     "objectColor": {
       "description": "Object color transition on state change",
       "type": "transition",
@@ -53,22 +93,21 @@
       "delay": "{motion.delay.none}"
     },
     "fadeIn": {
-      "description": "Overlay fade entrance — opacity and display when appearing",
+      "description": "Overlay fade entrance — opacity only, so content is visible and focusable as soon as it appears",
       "type": "transition",
       "properties": [
-        "opacity",
-        "display"
+        "opacity"
       ],
       "duration": "{motion.duration.fast}",
       "easing": "{motion.easing.entrance}",
       "delay": "{motion.delay.none}"
     },
     "fadeOut": {
-      "description": "Overlay fade exit — opacity and display when disappearing",
+      "description": "Overlay fade exit — opacity and visibility, so content is hidden once the fade ends",
       "type": "transition",
       "properties": [
         "opacity",
-        "display"
+        "visibility"
       ],
       "duration": "{motion.duration.instant}",
       "easing": "{motion.easing.exit}",
@@ -94,6 +133,26 @@
       "easing": "{motion.easing.exit}",
       "delay": "{motion.delay.none}"
     },
+    "expandInline": {
+      "description": "Inline expand — grid-template-columns from collapsed to open, for content without a fixed width",
+      "type": "transition",
+      "properties": [
+        "grid-template-columns"
+      ],
+      "duration": "{motion.duration.normal}",
+      "easing": "{motion.easing.entrance}",
+      "delay": "{motion.delay.none}"
+    },
+    "collapseInline": {
+      "description": "Inline collapse — grid-template-columns from open to collapsed, for content without a fixed width",
+      "type": "transition",
+      "properties": [
+        "grid-template-columns"
+      ],
+      "duration": "{motion.duration.normal}",
+      "easing": "{motion.easing.exit}",
+      "delay": "{motion.delay.none}"
+    },
     "slideEntrance": {
       "description": "Slide entrance — transform only; direction is set by the consuming component",
       "type": "transition",
@@ -102,6 +161,58 @@
       ],
       "duration": "{motion.duration.fast}",
       "easing": "{motion.easing.entrance}",
+      "delay": "{motion.delay.none}"
+    },
+    "inlineEntrance": {
+      "description": "Inline panel width and leading-margin entrance, matching side navigation motion",
+      "type": "transition",
+      "properties": [
+        "width",
+        "margin-inline-start"
+      ],
+      "duration": "{motion.duration.fast}",
+      "easing": "{motion.easing.entrance}",
+      "delay": "{motion.delay.none}"
+    },
+    "inlineExit": {
+      "description": "Inline panel width and leading-margin exit, matching side navigation motion",
+      "type": "transition",
+      "properties": [
+        "width",
+        "margin-inline-start"
+      ],
+      "duration": "{motion.duration.instant}",
+      "easing": "{motion.easing.exit}",
+      "delay": "{motion.delay.none}"
+    },
+    "progressFill": {
+      "description": "Progress bar width changes",
+      "type": "transition",
+      "properties": [
+        "width"
+      ],
+      "duration": "{motion.duration.normal}",
+      "easing": "{motion.easing.standard}",
+      "delay": "{motion.delay.none}"
+    },
+    "toggleThumb": {
+      "description": "Toggle thumb travel using a direction-aware logical margin",
+      "type": "transition",
+      "properties": [
+        "margin-inline-start"
+      ],
+      "duration": "{motion.duration.fast}",
+      "easing": "{motion.easing.standard}",
+      "delay": "{motion.delay.none}"
+    },
+    "tabIndicator": {
+      "description": "Line tab indicator withdrawal",
+      "type": "transition",
+      "properties": [
+        "transform"
+      ],
+      "duration": "{motion.duration.normal}",
+      "easing": "{motion.easing.standard}",
       "delay": "{motion.delay.none}"
     },
     "slideExit": {

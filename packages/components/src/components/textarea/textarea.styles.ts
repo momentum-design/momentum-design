@@ -30,6 +30,7 @@ const styles = [
     }
 
     :host::part(textarea-container) {
+      --mdc-motion-transition: var(--mds-transition-border-exit);
       display: flex;
       border-radius: 0.5rem;
       border: 0.0625rem solid var(--mdc-textarea-border-color);
@@ -52,6 +53,7 @@ const styles = [
     :host(:not([disabled]))::part(textarea-container):focus-within {
       --mdc-textarea-container-background-color: var(--mds-color-theme-background-primary-ghost);
       --mdc-textarea-border-color: var(--mds-color-theme-outline-input-active);
+      --mdc-motion-transition: var(--mds-transition-border-entrance);
     }
 
     :host::part(textarea-footer) {

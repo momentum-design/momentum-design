@@ -25,6 +25,18 @@ for example only when tabbing to it, not when clicking (`document.activeElement`
 will be the button in both cases). This is the standard HTML behavior and is
 accessibility compliant.
 
+The shared focus-ring styles animate the ring's box shadow using
+`--mds-transition-box-shadow-entrance` on focus and
+`--mds-transition-box-shadow-exit` on blur. Motion runs only when
+`--mdc-motion-enabled` is enabled by a motion provider. Without a provider, or when motion is disabled, focus changes remain
+immediate.
+
+Components using these shared styles can define `--mdc-motion-transition` for
+additional transitions, such as background color. The shared styles compose that
+list with the focus-ring token; do not override `transition` on the same
+element. Keep component-level border transitions only for non-focus state
+changes, such as selection or validation.
+
 <Primary />
 
 <Controls />

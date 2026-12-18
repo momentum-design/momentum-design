@@ -21,9 +21,10 @@ remains the source of truth for each convention.
 
 ## Accessibility
 
-| Convention                                                                   | Applies when                                                             |
-| ---------------------------------------------------------------------------- | ------------------------------------------------------------------------ |
-| [Aria Delegation vs Host Aria per Component](./component-aria-delegation.md) | Choosing whether ARIA semantics live on the host or an internal control. |
+| Convention                                                                   | Applies when                                                                |
+| ---------------------------------------------------------------------------- | --------------------------------------------------------------------------- |
+| [Aria Delegation vs Host Aria per Component](./component-aria-delegation.md) | Choosing whether ARIA semantics live on the host or an internal control.    |
+| [Hiding content with an animated exit](./animated-hiding.md)                 | Hiding content with `display: none` or animating it from visible to hidden. |
 
 ## Styling
 

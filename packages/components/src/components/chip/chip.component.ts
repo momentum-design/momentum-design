@@ -67,8 +67,9 @@ class Chip extends IconNameMixin(Buttonsimple) {
   /**
    * Renders the icon element if available.
    * @returns The icon element if available, otherwise nothing.
+   * @internal
    */
-  private renderIcon() {
+  protected renderIcon() {
     if (!this.iconName) return nothing;
     return html` <mdc-icon part="icon" name="${this.iconName}" length-unit="rem" size="1"></mdc-icon> `;
   }

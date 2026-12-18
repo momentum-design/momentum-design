@@ -1,6 +1,7 @@
 import { CSSResult, html, nothing } from 'lit';
 import type { PropertyValues } from 'lit';
 import { property } from 'lit/decorators.js';
+import { keyed } from 'lit/directives/keyed.js';
 
 import { Component } from '../../models';
 import { TYPE, VALID_TEXT_TAGS } from '../text/text.constants';
@@ -251,7 +252,7 @@ class StepperItem extends KeyDownHandledMixin(KeyToActionMixin(TabIndexMixin(Dis
   }
 
   public override render() {
-    return html` <div part="status-container">${this.renderStatusIcon()}</div>
+    return html` <div part="status-container">${keyed(this.status, this.renderStatusIcon())}</div>
       <div part="label-container">
         ${this.label
           ? html`<mdc-text part="label" tagname=${VALID_TEXT_TAGS.SPAN} type=${TYPE.BODY_MIDSIZE_REGULAR}

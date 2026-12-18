@@ -34,7 +34,8 @@ const baseHostStyleVariables = css`
  * outer edge stays hidden below the opaque inner layer, so the ring looks the same.
  * See LEARNINGS.md ("Focus ring: inner blue fringe").
  */
-const focusRingInnerOverdrawLayer = '0 0 0 calc(var(--mdc-focus-ring-inner-width) / 2) var(--mdc-focus-ring-inner-color)';
+const focusRingInnerOverdrawLayer =
+  '0 0 0 calc(var(--mdc-focus-ring-inner-width) / 2) var(--mdc-focus-ring-inner-color)';
 const focusRingInnerOverdraw = unsafeCSS(Array(8).fill(focusRingInnerOverdrawLayer).join(',\n    '));
 
 const focusRingBoxShadow = css`0 0 0 var(--mdc-focus-ring-inner-width) var(--mdc-focus-ring-inner-color),
@@ -49,6 +50,12 @@ const hostFocusRingStyles = (applyFocusRingOnClass = false, classMode: FocusRing
     return [
       baseHostStyleVariables,
       css`
+        .mdc-focus-ring {
+          --mdc-focus-ring-box-shadow-transition: var(--mds-transition-box-shadow-exit);
+          --mdc-focus-ring-transition: var(--mdc-motion-enabled) var(--mdc-motion-transition, all 0s),
+            var(--mdc-focus-ring-box-shadow-transition);
+          transition: var(--mdc-focus-ring-transition, none);
+        }
         .mdc-focus-ring:focus-visible {
           outline: none;
         }
@@ -58,6 +65,7 @@ const hostFocusRingStyles = (applyFocusRingOnClass = false, classMode: FocusRing
         /* Add focus ring to parent when child is focused. The parent element must have class name mdc-focus-ring */
         /* .mdc-focus-ring:focus-visible, */
         .mdc-focus-ring:focus-within {
+          --mdc-focus-ring-box-shadow-transition: var(--mds-transition-box-shadow-entrance);
           position: relative;
           box-shadow: ${focusRingBoxShadow};
         }
@@ -82,11 +90,19 @@ const hostFocusRingStyles = (applyFocusRingOnClass = false, classMode: FocusRing
     return [
       baseHostStyleVariables,
       css`
+        :host(.mdc-focus-ring),
+        .mdc-focus-ring {
+          --mdc-focus-ring-box-shadow-transition: var(--mds-transition-box-shadow-exit);
+          --mdc-focus-ring-transition: var(--mdc-motion-enabled) var(--mdc-motion-transition, all 0s),
+            var(--mdc-focus-ring-box-shadow-transition);
+          transition: var(--mdc-focus-ring-transition, none);
+        }
         :host([disabled]:focus) {
           box-shadow: none;
         }
         :host(.mdc-focus-ring:focus-visible),
         :host(:focus-visible) .mdc-focus-ring {
+          --mdc-focus-ring-box-shadow-transition: var(--mds-transition-box-shadow-entrance);
           outline: none;
           position: relative;
           box-shadow: ${focusRingBoxShadow};
@@ -106,10 +122,17 @@ const hostFocusRingStyles = (applyFocusRingOnClass = false, classMode: FocusRing
   return [
     baseHostStyleVariables,
     css`
+      :host {
+        --mdc-focus-ring-box-shadow-transition: var(--mds-transition-box-shadow-exit);
+        --mdc-focus-ring-transition: var(--mdc-motion-enabled) var(--mdc-motion-transition, all 0s),
+          var(--mdc-focus-ring-box-shadow-transition);
+        transition: var(--mdc-focus-ring-transition, none);
+      }
       :host([disabled]:focus) {
         box-shadow: none;
       }
       :host(:focus-visible) {
+        --mdc-focus-ring-box-shadow-transition: var(--mds-transition-box-shadow-entrance);
         outline: none;
         position: relative;
         box-shadow: ${focusRingBoxShadow};

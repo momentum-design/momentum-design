@@ -96,3 +96,4 @@ The theme provider has no role, exposes no ARIA attributes, and does not appear 
 | `mdc-text` | Consumes the color and font tokens this provider supplies. |
 | `mdc-iconprovider` | Parallel context provider that configures `mdc-icon`. |
 | `mdc-illustrationprovider` | Parallel context provider that configures `mdc-illustration`. |
+| `mdc-motionprovider` | Parallel provider that scopes motion and animation tokens and sets off, full, or system-driven motion. |
