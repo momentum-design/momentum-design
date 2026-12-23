@@ -45,6 +45,9 @@ body.mds-theme-fluid-lightWebex:has(#storybook-root:not([hidden])) {
   background-attachment: fixed;
   background-size: cover;
   background-repeat: no-repeat;
+
+  /* .fluidCanvas scrolls the story, so nodes appended to body (e.g. screen reader live regions) must not add a page scrollbar. */
+  overflow: hidden;
 }
 
 .fluidCanvas {

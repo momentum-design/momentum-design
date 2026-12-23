@@ -1,4 +1,4 @@
-import { CSSResult, PropertyValues, html } from 'lit';
+import { CSSResult, PropertyValues, html, nothing } from 'lit';
 import { property } from 'lit/decorators.js';
 import { ifDefined } from 'lit/directives/if-defined.js';
 
@@ -20,6 +20,8 @@ import { DEFAULTS } from './menusection.constants';
  * @event action - (React: onAction) This event is dispatched when a `menuitem` selected.
  *
  * @csspart header - The header of the menusection.
+ * @csspart header-container - The collapsible container for the section header.
+ * @csspart header-content - The clipping container for the section header.
  * @csspart align-header - The header of the menusection when it is aligned to the start.
  * @csspart container - The container of the menusection.
  * @csspart divider - The divider of the menusection.
@@ -86,8 +88,8 @@ class MenuSection extends Component {
     this.setAttribute('role', ROLE.GROUP);
   }
 
-  override update(changedProperties: PropertyValues): void {
-    super.update(changedProperties);
+  override willUpdate(changedProperties: PropertyValues): void {
+    super.willUpdate(changedProperties);
     if (
       (changedProperties.has('ariaLabel') || changedProperties.has('headerText')) &&
       (!this.ariaLabel || this.ariaLabel === changedProperties.get('headerText'))
@@ -108,19 +110,25 @@ class MenuSection extends Component {
 
   private renderHeader() {
     if (this.headerText) {
-      return html` <mdc-listheader
-        part="header ${this.sideNavigationContext?.value?.expanded ? 'align-header' : ''}"
-        header-text="${this.headerText}"
-        prefix-icon="${ifDefined(this.prefixIcon)}"
-      >
-      </mdc-listheader>`;
+      return html`
+        <div part="header-container" aria-hidden=${this.hideHeaderText ? 'true' : nothing}>
+          <div part="header-content">
+            <mdc-listheader
+              part="header ${this.sideNavigationContext?.value ? 'align-header' : ''}"
+              header-text="${this.headerText}"
+              prefix-icon="${ifDefined(this.prefixIcon)}"
+            >
+            </mdc-listheader>
+          </div>
+        </div>
+      `;
     }
     return null;
   }
 
   public override render() {
     return html`
-      ${!this.hideHeaderText ? this.renderHeader() : null}
+      ${this.renderHeader()}
       <slot part="container"></slot>
       ${this.showDivider ? html`<mdc-divider variant="${this.dividerVariant}" part="divider"></mdc-divider>` : null}
     `;

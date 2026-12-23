@@ -518,6 +518,15 @@
       "component": "menusection"
     },
     {
+      "id": "tier3/packages/components/src/components/motionprovider/knowledge-base/motionprovider.component",
+      "tier": 3,
+      "path": "packages/components/src/components/motionprovider/knowledge-base/motionprovider.component.md",
+      "title": "Motion provider",
+      "summary": "Usage, guidelines, and accessibility for the mdc-motionprovider component — a non-visual wrapper that tells the components inside it whether motion is off, full, or follows the operating system.",
+      "canonical": null,
+      "component": "motionprovider"
+    },
+    {
       "id": "tier3/packages/components/src/components/navmenuitem/knowledge-base/navmenuitem.component",
       "tier": 3,
       "path": "packages/components/src/components/navmenuitem/knowledge-base/navmenuitem.component.md",

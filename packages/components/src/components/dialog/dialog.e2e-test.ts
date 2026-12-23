@@ -1224,3 +1224,90 @@ test('mdc-dialog', async ({ componentsPage }) => {
     });
   });
 });
+
+test('mdc-dialog hidden', async ({ componentsPage, browserName }) => {
+  const { page } = componentsPage;
+  await componentsPage.mount({
+    html: `
+      <mdc-motionprovider motion="full">
+        <mdc-button id="trigger-btn">Open dialog</mdc-button>
+        <mdc-dialog id="dialog" triggerId="trigger-btn" header-text="Dialog Header" close-button-aria-label="Close">
+          <div slot="dialog-body"><p>This is the body content of the dialog.</p></div>
+          <mdc-button slot="footer-button-primary" id="dialog-primary">Primary</mdc-button>
+        </mdc-dialog>
+        <mdc-button id="after-dialog">After dialog</mdc-button>
+      </mdc-motionprovider>
+    `,
+    clearDocument: true,
+  });
+  // Long durations keep the transitions running while focus and accessibility are checked.
+  await page.addStyleTag({
+    content: `
+      mdc-motionprovider.mds-animation {
+        --mds-transition-fade-in: opacity 5s linear;
+        --mds-transition-slide-entrance: transform 5s linear;
+        --mds-transition-fade-out: opacity 5s linear, visibility 5s linear;
+        --mds-transition-slide-exit: transform 5s linear;
+      }
+    `,
+  });
+
+  const dialog = page.locator('mdc-dialog');
+  const trigger = page.locator('#trigger-btn');
+  const after = page.locator('#after-dialog');
+  const closeButton = dialog.locator('mdc-button[part="dialog-close-btn"]');
+  await page.evaluate(() => {
+    const dialogElement = document.querySelector('mdc-dialog') as Dialog;
+    dialogElement.addEventListener('close', () => {
+      dialogElement.visible = false;
+    });
+    document.querySelector('#trigger-btn')?.addEventListener('click', () => {
+      dialogElement.visible = true;
+    });
+  });
+
+  await test.step('hidden dialog is not painted and its content is unreachable', async () => {
+    await expect(dialog).toBeHidden();
+    await trigger.focus();
+    await componentsPage.actionability.pressTab();
+    await expect(after).toBeFocused();
+    if (browserName === 'chromium') {
+      expect(await componentsPage.accessibility.isIgnoredInAccessibilityTree('#dialog')).toBe(true);
+    }
+  });
+
+  await test.step('focus moves into the dialog while it animates in', async () => {
+    await trigger.click();
+    await expect.poll(() => dialog.evaluate(element => element.getAnimations().length)).toBeGreaterThan(0);
+    await expect(closeButton).toBeFocused();
+    if (browserName === 'chromium') {
+      expect(await componentsPage.accessibility.isIgnoredInAccessibilityTree('#dialog')).toBe(false);
+      expect(await componentsPage.accessibility.isIgnoredInAccessibilityTree('#dialog-primary')).toBe(false);
+    }
+    await dialog.evaluate(element => element.getAnimations().forEach(animation => animation.finish()));
+  });
+
+  await test.step('dialog content is unreachable while the dialog animates out', async () => {
+    await page.keyboard.press('Enter');
+    await expect.poll(() => dialog.evaluate(element => element.getAnimations().length)).toBeGreaterThan(0);
+    await expect(trigger).toBeFocused();
+    await componentsPage.actionability.pressTab();
+    await expect(after).toBeFocused();
+    if (browserName === 'chromium') {
+      expect(await componentsPage.accessibility.isIgnoredInAccessibilityTree('#dialog')).toBe(true);
+      expect(await componentsPage.accessibility.isIgnoredInAccessibilityTree('#dialog-primary')).toBe(true);
+    }
+    const isDialogHitTarget = await dialog.evaluate(element => {
+      const { x, y, width, height } = element.getBoundingClientRect();
+      return !!document.elementFromPoint(x + width / 2, y + height / 2)?.closest('mdc-dialog');
+    });
+    expect(isDialogHitTarget).toBe(false);
+    await expect(dialog).toBeVisible();
+  });
+
+  await test.step('dialog is hidden after the exit', async () => {
+    await dialog.evaluate(element => element.getAnimations().forEach(animation => animation.finish()));
+    await expect(dialog).toBeHidden();
+    await expect(closeButton).toBeHidden();
+  });
+});

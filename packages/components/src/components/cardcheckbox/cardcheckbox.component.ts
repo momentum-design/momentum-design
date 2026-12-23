@@ -1,5 +1,6 @@
 import { CSSResult, html, nothing, PropertyValues } from 'lit';
 import { property } from 'lit/decorators.js';
+import { keyed } from 'lit/directives/keyed.js';
 
 import { DisabledMixin } from '../../utils/mixins/DisabledMixin';
 import { TabIndexMixin } from '../../utils/mixins/TabIndexMixin';
@@ -137,12 +138,16 @@ class CardCheckbox extends KeyDownHandledMixin(KeyToActionMixin(DisabledMixin(Ta
     const ICON_NAME = this.checked ? CHECK_MARK.CHECKED : CHECK_MARK.DEFAULT;
     switch (this.selectionType) {
       case SELECTION_TYPE.CHECK: {
-        return html`<mdc-icon
-          part="check check-icon"
-          size="${DEFAULTS.ICON_SIZE}"
-          length-unit="${DEFAULTS.ICON_LENGTH_UNIT}"
-          name="${ICON_NAME}"
-        ></mdc-icon>`;
+        // Re-creating the icon on state change replays its CSS @starting-style entrance.
+        return keyed(
+          ICON_NAME,
+          html`<mdc-icon
+            part="check check-icon"
+            size="${DEFAULTS.ICON_SIZE}"
+            length-unit="${DEFAULTS.ICON_LENGTH_UNIT}"
+            name="${ICON_NAME}"
+          ></mdc-icon>`,
+        );
       }
 
       case SELECTION_TYPE.CHECKBOX: {

@@ -1,3 +1,6 @@
+/* eslint-disable no-await-in-loop */
+import { resolve } from 'node:path';
+
 import { ComponentsPage, test, expect } from '../../../config/playwright/setup';
 
 // Setup function to mount sidenavigation and return locators
@@ -97,6 +100,199 @@ const setup = async (componentsPage: ComponentsPage, variant: string) => {
 };
 
 const variants = ['flexible', 'flexible-on-hover', 'fixed-expanded', 'fixed-collapsed'];
+
+const mountHeaderMotion = async (componentsPage: ComponentsPage, motion: 'full' | 'off', direction: 'ltr' | 'rtl') => {
+  const { page } = componentsPage;
+  await componentsPage.mount({
+    html: `
+      <mdc-motionprovider motion="${motion}" dir="${direction}">
+        <mdc-sidenavigation variant="flexible" grabber-btn-aria-label="Toggle navigation">
+          <mdc-menusection slot="scrollable-menubar" header-text="Section 1">
+            <mdc-navmenuitem icon-name="chat-bold" label="Messaging"></mdc-navmenuitem>
+          </mdc-menusection>
+        </mdc-sidenavigation>
+      </mdc-motionprovider>
+    `,
+    clearDocument: true,
+  });
+  await Promise.all(
+    ['complete', 'animation'].map(name =>
+      page.addStyleTag({
+        path: resolve(__dirname, `../../../../assets/tokens/dist/css/motion/${name}.css`),
+      }),
+    ),
+  );
+  await componentsPage.waitForPendingIcons();
+
+  const sidenav = page.locator('mdc-sidenavigation');
+  const toggle = sidenav.getByRole('button', { name: 'Toggle navigation' });
+  return { page, sidenav, toggle };
+};
+
+test.describe('SideNavigation header motion', () => {
+  (['ltr', 'rtl'] as const).forEach(direction => {
+    test(`reverses smoothly when toggled mid-expansion in ${direction}`, async ({ componentsPage }) => {
+      const { sidenav, toggle } = await mountHeaderMotion(componentsPage, 'full', direction);
+      await expect(toggle).toHaveAttribute('aria-expanded', 'true');
+      const expanded = await sidenav.evaluate(element => ({
+        width: element.getBoundingClientRect().width,
+        itemY: element.querySelector('mdc-navmenuitem')!.getBoundingClientRect().y,
+      }));
+      await sidenav.evaluate(element => {
+        element.shadowRoot!.querySelector<HTMLElement>('mdc-button')!.click();
+      });
+      await expect(toggle).toHaveAttribute('aria-expanded', 'false');
+      await expect
+        .poll(() =>
+          sidenav.evaluate(
+            element =>
+              [...element.getAnimations(), ...element.querySelector('mdc-menusection')!.shadowRoot!.getAnimations()]
+                .length,
+          ),
+        )
+        .toBe(0);
+      const collapsed = await sidenav.evaluate(element => ({
+        width: element.getBoundingClientRect().width,
+        itemY: element.querySelector('mdc-navmenuitem')!.getBoundingClientRect().y,
+      }));
+
+      const { mid, samples } = await sidenav.evaluate(async element => {
+        const section = element.querySelector('mdc-menusection')!;
+        const item = section.querySelector('mdc-navmenuitem')!;
+        const button = element.shadowRoot!.querySelector<HTMLElement>('mdc-button')!;
+        const nextFrame = () =>
+          new Promise<void>(resolveFrame => {
+            requestAnimationFrame(() => resolveFrame());
+          });
+        const pausedAnimations = () => {
+          const animations = [...element.getAnimations(), ...section.shadowRoot!.getAnimations()];
+          animations.forEach(animation => animation.pause());
+          const duration = Math.max(
+            0,
+            ...animations.map(animation => Number(animation.effect!.getComputedTiming().endTime)),
+          );
+          return { animations, duration };
+        };
+        const measure = () => ({
+          width: element.getBoundingClientRect().width,
+          itemY: item.getBoundingClientRect().y,
+        });
+
+        button.click();
+        await nextFrame();
+        const expanding = pausedAnimations();
+        expanding.animations.forEach(animation => {
+          // eslint-disable-next-line no-param-reassign
+          animation.currentTime = expanding.duration / 2;
+        });
+        const midState = measure();
+
+        button.click();
+        await nextFrame();
+        const collapsing = pausedAnimations();
+        const reversalSamples = [0, 0.25, 0.5, 0.75, 1].map(progress => {
+          collapsing.animations.forEach(animation => {
+            // eslint-disable-next-line no-param-reassign
+            animation.currentTime = collapsing.duration * progress;
+          });
+          return measure();
+        });
+        collapsing.animations.forEach(animation => animation.finish());
+        return { mid: midState, samples: reversalSamples };
+      });
+
+      expect(mid.itemY).toBeGreaterThan(collapsed.itemY);
+      expect(mid.itemY).toBeLessThan(expanded.itemY);
+      expect(mid.width).toBeGreaterThan(collapsed.width);
+      expect(mid.width).toBeLessThan(expanded.width);
+      expect(samples[0].itemY).toBeCloseTo(mid.itemY, 0);
+      expect(samples[0].width).toBeCloseTo(mid.width, 0);
+      samples.slice(1).forEach((sample, index) => {
+        expect(sample.itemY).toBeLessThanOrEqual(samples[index].itemY);
+        expect(sample.width).toBeLessThanOrEqual(samples[index].width);
+      });
+      expect(samples.at(-1)).toStrictEqual(collapsed);
+      await expect(toggle).toHaveAttribute('aria-expanded', 'false');
+    });
+
+    (['full', 'off'] as const).forEach(motion => {
+      test(`reveals section headers without layout jumps with motion=${motion} in ${direction}`, async ({
+        componentsPage,
+      }) => {
+        const { sidenav, toggle } = await mountHeaderMotion(componentsPage, motion, direction);
+        await expect(toggle).toHaveAttribute('aria-expanded', 'true');
+        const expanded = await sidenav.evaluate(element => ({
+          width: element.getBoundingClientRect().width,
+          itemY: element.querySelector('mdc-navmenuitem')!.getBoundingClientRect().y,
+        }));
+        await toggle.click();
+        await expect(toggle).toHaveAttribute('aria-expanded', 'false');
+        await expect
+          .poll(() =>
+            sidenav.evaluate(
+              element =>
+                [...element.getAnimations(), ...element.querySelector('mdc-menusection')!.shadowRoot!.getAnimations()]
+                  .length,
+            ),
+          )
+          .toBe(0);
+        const collapsed = await sidenav.evaluate(element => ({
+          width: element.getBoundingClientRect().width,
+          itemY: element.querySelector('mdc-navmenuitem')!.getBoundingClientRect().y,
+        }));
+        expect(expanded.width).toBeGreaterThan(collapsed.width);
+        expect(expanded.itemY).toBeGreaterThan(collapsed.itemY);
+
+        for (const expanding of [true, false]) {
+          const { samples, animationCount } = await sidenav.evaluate(async element => {
+            const section = element.querySelector('mdc-menusection')!;
+            const item = section.querySelector('mdc-navmenuitem')!;
+            element.shadowRoot!.querySelector<HTMLElement>('mdc-button')!.click();
+            await new Promise<void>(resolveFrame => {
+              requestAnimationFrame(() => resolveFrame());
+            });
+            const animations = [...element.getAnimations(), ...section.shadowRoot!.getAnimations()];
+            animations.forEach(animation => animation.pause());
+            const duration = Math.max(
+              0,
+              ...animations.map(animation => Number(animation.effect!.getComputedTiming().endTime)),
+            );
+            const samples = [0, 0.25, 0.5, 0.75, 1].map(progress => {
+              animations.forEach(animation => {
+                // eslint-disable-next-line no-param-reassign
+                animation.currentTime = duration * progress;
+              });
+              return {
+                width: element.getBoundingClientRect().width,
+                itemY: item.getBoundingClientRect().y,
+              };
+            });
+            animations.forEach(animation => animation.finish());
+            return { samples, animationCount: animations.length };
+          });
+          const start = expanding ? collapsed : expanded;
+          const end = expanding ? expanded : collapsed;
+          expect(samples[0]).toStrictEqual(motion === 'full' ? start : end);
+          expect(samples.at(-1)).toStrictEqual(end);
+          if (motion === 'full') {
+            expect(animationCount).toBeGreaterThan(0);
+            expect(samples[2].itemY).toBeGreaterThan(collapsed.itemY);
+            expect(samples[2].itemY).toBeLessThan(expanded.itemY);
+            samples.slice(1).forEach((sample, index) => {
+              expect(sample.itemY).toBeGreaterThanOrEqual(collapsed.itemY);
+              expect(sample.itemY).toBeLessThanOrEqual(expanded.itemY);
+              expect((sample.itemY - samples[index].itemY) * (expanding ? 1 : -1)).toBeGreaterThanOrEqual(0);
+            });
+          } else {
+            expect(animationCount).toBe(0);
+            expect(samples).toStrictEqual([end, end, end, end, end]);
+          }
+          await expect(toggle).toHaveAttribute('aria-expanded', String(expanding));
+        }
+      });
+    });
+  });
+});
 
 test.describe.parallel('SideNavigation (Nested, all scenarios, all variants)', () => {
   test.setTimeout(60000);

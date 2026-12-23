@@ -609,14 +609,13 @@ class SideNavigation extends KeyToActionMixin(SideNavigationBase) {
             ? html`
                 <div part="brand-logo-container">
                   <slot name="brand-logo"></slot>
-                  ${this.expanded
-                    ? html` <mdc-text
-                        type=${TYPE.BODY_MIDSIZE_MEDIUM}
-                        tagname=${VALID_TEXT_TAGS.SPAN}
-                        part="footer-text"
-                        >${this.footerText}</mdc-text
-                      >`
-                    : nothing}
+                  <mdc-text
+                    type=${TYPE.BODY_MIDSIZE_MEDIUM}
+                    tagname=${VALID_TEXT_TAGS.SPAN}
+                    part="footer-text"
+                    aria-hidden=${this.expanded ? nothing : 'true'}
+                    >${this.footerText}</mdc-text
+                  >
                 </div>
               `
             : nothing}

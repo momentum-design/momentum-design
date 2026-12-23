@@ -30,14 +30,15 @@
         "letter-spacing",
         "max-height",
         "max-width",
+        "margin-inline-start",
         "opacity",
         "outline",
         "transform",
         "visibility",
         "width",
         "font-weight",
-        "display",
-        "grid-template-rows"
+        "grid-template-rows",
+        "grid-template-columns"
       ]
     },
     "AnimationFile": {

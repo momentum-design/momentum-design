@@ -27,6 +27,55 @@ const styles = [
       --mdc-badge-dot-height: 0.75rem;
 
       color: var(--mdc-badge-primary-foreground-color);
+      display: grid;
+      grid-template-rows: 1fr;
+      grid-template-columns: 1fr;
+      opacity: 1;
+      visibility: visible;
+      --mdc-motion-transition: var(--mdc-motion-enabled) var(--mds-transition-fade-in), var(--mds-transition-expand),
+        var(--mds-transition-expand-inline);
+      transition: var(--mdc-motion-transition, none);
+    }
+
+    :host(:not([visible])) {
+      grid-template-rows: 0fr;
+      grid-template-columns: 0fr;
+      opacity: 0;
+      visibility: hidden;
+      --mdc-motion-transition: var(--mdc-motion-enabled) var(--mds-transition-fade-out),
+        var(--mds-transition-collapse), var(--mds-transition-collapse-inline);
+    }
+
+    /* The padding keeps outlines unclipped; the matching negative margin keeps it out of the collapsing tracks. */
+    .badge-clip {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      min-width: 0;
+      min-height: 0;
+      overflow: hidden;
+      padding: 0.125rem;
+      margin: -0.125rem;
+    }
+
+    :host::part(badge-dot),
+    :host::part(badge-icon),
+    :host::part(badge-text) {
+      transform: none;
+      --mdc-motion-transition: var(--mdc-motion-enabled) var(--mds-transition-grow-shrink);
+      transition: var(--mdc-motion-transition, none);
+    }
+
+    @starting-style {
+      :host([visible]) {
+        opacity: 0;
+      }
+
+      :host::part(badge-dot),
+      :host::part(badge-icon),
+      :host::part(badge-text) {
+        transform: scale(0.8);
+      }
     }
     :host::part(badge-overlay) {
       outline: 0.0625rem solid var(--mdc-badge-overlay-background-color);

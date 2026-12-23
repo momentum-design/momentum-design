@@ -84,6 +84,36 @@ const styles = css`
     align-self: stretch;
   }
 
+  /* Cancels the toast-content gap so the collapsed body takes no space; the gap is restored inside the clipped area. */
+  .toast-body-detailed {
+    display: grid;
+    width: 100%;
+    margin-top: -0.25rem;
+    grid-template-rows: 0fr;
+    opacity: 0;
+    visibility: hidden;
+    --mdc-motion-transition: var(--mdc-motion-enabled) var(--mds-transition-collapse), var(--mds-transition-fade-out);
+    transition: var(--mdc-motion-transition, none);
+  }
+
+  .toast-body-detailed.expanded {
+    grid-template-rows: 1fr;
+    opacity: 1;
+    visibility: visible;
+    --mdc-motion-transition: var(--mdc-motion-enabled) var(--mds-transition-expand), var(--mds-transition-fade-in);
+  }
+
+  .toast-body-detailed-inner {
+    min-height: 0;
+    overflow: hidden;
+  }
+
+  .toast-body-detailed-inner::before {
+    content: '';
+    display: block;
+    height: 0.25rem;
+  }
+
   :host::part(has-footer-buttons) {
     margin-top: 1rem;
   }
